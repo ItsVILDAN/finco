@@ -1,0 +1,98 @@
+﻿FINANCE TRACKER (Finco)
+Project Description — Android Development Final Project
+Student: VIldan
+Development track: Flutter (Dart 3)
+
+
+1. Project Overview
+Finance Tracker is a personal finance management application for Android. It will help users record income and expenses, review their transaction history, understand their spending habits, and manage their finances in one place. Users will be able to add transactions manually or import them from a bank statement file. The application is intended for personal budgeting and expense analysis; it will not connect directly to a user’s bank account or request online banking credentials.
+2. Main Goals
+* Provide a clear overview of the user’s balance, income, and expenses.
+* Allow users to create, edit, delete, search, and filter transactions.
+* Support importing transaction records from bank statement files in XLS/XLSX and PDF formats, subject to the structure of the exported files.
+* Store transaction data locally so that the main functionality remains available without an internet connection.
+* Show spending statistics by month and category.
+* Provide a simple and understandable interface with light and dark themes.
+3. Main Features
+Dashboard. Displays the current calculated balance, total income and expenses for the selected period, a summary chart, and recent transactions.
+Transactions. Displays the transaction history. Users can search and filter records by date, transaction type, and category, and can open a transaction to view or edit its details.
+Add / Edit Transaction. Allows users to enter an income or expense manually, including amount, date, category, description, and transaction source.
+Analytics. Shows monthly income and expenses, spending by category, and the largest transactions.
+Bank Statement Import. Allows the user to select an XLS/XLSX or PDF statement from the device. The application extracts transaction dates, descriptions, and amounts, converts them into a common transaction format, and displays an import preview before saving. The user can review the detected records and confirm or cancel the import.
+Settings. Allows the user to choose the app theme and manage basic preferences.
+4. Bank Statement Import
+The first supported bank statement format will be based on the export provided by MBank. The exact parsing rules will be finalized after examining the file structure and testing with non-sensitive sample data. The importer will focus on transaction rows and will not require the user to provide online banking login details.
+1. The user selects a statement file from the device.
+2. The Flutter application uploads the selected statement file to the FastAPI backend, where the supported file is parsed and transaction data is extracted.
+3. The backend normalizes the extracted values into a common transaction format: date, description, amount, currency, and transaction type.
+4. The application displays an import preview so the user can inspect the records before saving.
+5. The backend checks for duplicate transactions and returns a summary of new, existing, and potentially conflicting records.
+6. After the user confirms the import preview, the backend saves accepted records to PostgreSQL and the Flutter application updates its local Drift database.
+The opening and closing balances and customer-identifying information shown in a statement will not be needed for the initial transaction import unless they are later found necessary for a clearly defined feature. The application will avoid collecting unnecessary personal data.
+5. Backend and Authentication
+* A separate backend will be developed using Python and FastAPI. It will expose REST API endpoints for the Flutter application.
+* PostgreSQL will store server-side user accounts and synchronized finance data. The mobile application will never connect directly to PostgreSQL.
+* The backend will provide basic user registration and login using email and password, short-lived access tokens, refresh tokens, and logout/token invalidation.
+* Authenticated endpoints will only allow a user to access their own accounts, transactions, categories, and import history.
+* The backend will validate incoming data and handle server-side business rules before reading or writing database records.
+* The backend is a supporting part of the project. The Android application remains the main deliverable and must retain its required local database and offline functionality.
+5. Data Storage and Architecture
+The application will use a layered architecture. UI screens will display state and forward user actions to a state holder. Business logic and data access will be kept outside the UI.
+* UI layer: screens, navigation, forms, lists, and charts.
+* State management layer: manages screen state and loading, error, empty, and data states.
+* Repository layer: provides a single interface for accessing and updating application data.
+* Local database: stores transactions and categories in a relational database with at least two tables and reactive queries.
+* Preferences storage: stores a user setting such as the selected theme so it remains after the app restarts.
+* Networking: the Flutter application communicates with a FastAPI backend through a REST API. The mobile client does not connect directly to the server database. The backend handles authentication, validation, business logic, and access to PostgreSQL.
+The main transaction list will read from local Drift storage and remain usable in airplane mode. The backend will use PostgreSQL as the server-side database. The repository layer will coordinate local data and server synchronization. Dependencies will be injected rather than created directly inside UI components.
+8. Background Work and Notifications
+The application will include at least one background task using the platform’s background-work solution (WorkManager on the Kotlin track or the corresponding Workmanager package on Flutter). The task may periodically refresh reference exchange-rate data or process a scheduled reminder. It will show a notification or update stored data, and will account for the Android 13+ notification permission.
+7. Import History and Duplicate Prevention
+Users may import overlapping statement periods more than once. For example, a user may first import November–January and later import December–February. The second import must add new February transactions while retaining existing December and January records without duplicating them.
+The importer will use idempotent processing. Each imported transaction will be matched using a bank-provided transaction identifier when available; otherwise, a carefully designed fingerprint based on transaction attributes and account/source context will be used.
+The system will distinguish true duplicates from legitimate transactions that happen to share the same date, amount, or description. The user will be able to review the import preview and the number of new, existing, and potentially conflicting records before confirmation.
+Import batches will be recorded so users can review previous imports. Re-importing a statement must not erase existing records or replace unrelated transactions.
+9. Screens and Navigation
+The application will contain at least five main screens: Dashboard, Transactions, Add/Edit Transaction, Analytics, and Settings. It will use bottom navigation or tabs. At least one navigation route will pass an argument, such as a transaction ID, to open the details or editing screen for a specific transaction.
+10. Quality, Testing, and Documentation
+* At least 5 unit tests for repositories, state holders, and/or statement parsing logic, using test doubles where appropriate.
+* At least 3 UI tests covering important user flows.
+* Static analysis will be run and must report no errors.
+* The Git repository will contain at least 15 meaningful commits spread across at least two weeks.
+* The README will describe the application, chosen development track, setup instructions, API used, screenshots in light and dark themes, and where each core requirement is implemented.
+Flutter Implementation Stack
+* Language and UI: Dart 3 and Flutter Widgets (StatelessWidget / StatefulWidget), with Material 3 theming.
+* State management: Riverpod Notifier / NotifierProvider.
+* Navigation: go_router with bottom navigation where appropriate.
+* Networking: Dio with Retrofit-style typed API models and JSON serialization.
+* Architecture and dependency injection: Repository layer and Riverpod providers.
+* Local database: Drift with at least two tables, reactive watch() queries, and migrations.
+* Preferences: shared_preferences or Hive CE for a persistent setting such as theme choice.
+* Background work and notifications: workmanager and flutter_local_notifications.
+* Testing and quality: flutter_test, provider overrides, mocktail, and flutter analyze.
+11. Expected Result
+The expected result is a working Android finance tracker that allows users to manage income and expenses manually, import supported bank statement files, review financial summaries, and access saved transaction data offline. The project will demonstrate the Android development topics required by the course, including UI, navigation, state management, networking, dependency injection, local persistence, background work, and testing.
+12. Planned Extra Credit
+* Offline-first behavior: the UI reads transaction data from the local database.
+* Search with debounce for transaction history, if time permits.
+* A signed release APK with a custom app name and launcher icon, if time permits.
+
+
+Note: The project will use the Flutter (Dart 3) track throughout. The implementation will follow the course stack: Flutter Widgets, Riverpod, go_router, Dio/Retrofit-style API access, Repository pattern, Drift, shared_preferences or Hive CE, Workmanager, and flutter_local_notifications.
+AI Financial Assistant (Additional Feature)
+The application will include an AI-powered assistant for analyzing personal expenses using the Gemini API. Users will be able to manually request an analysis for a selected period and receive a clear, easy-to-understand text summary.
+AI Assistant Features:
+* Analyze expenses by category and identify the largest spending categories.
+* Compare expenses across different months and highlight significant changes.
+* Detect unusual increases in spending.
+* Suggest potential ways to save money based on aggregated financial statistics.
+* Answer users' questions about their spending habits and financial patterns.
+Architecture:
+The Flutter application sends a request to the FastAPI backend. The backend retrieves the required aggregated financial data from the database and sends it to the Gemini API. Gemini generates the analysis, which is then returned to the application and displayed to the user.
+The Gemini API key will be stored securely on the backend and will never be included in the mobile application.
+Data Privacy and Caching:
+To protect user privacy, AI requests will contain only the necessary aggregated financial statistics, such as monthly totals and spending by category. Personal names, bank account details, and raw bank statement records will not be sent to the AI service.
+Analysis results can be cached and displayed again without making another API request. The assistant will only generate an analysis when explicitly requested by the user, rather than every time the screen is opened.
+Implementation Priority:
+The AI Financial Assistant is an additional project feature and does not replace any of the mandatory course requirements. It should be implemented after the core functionality is completed, including the main screens, local data storage, REST API, bank statement imports, and tests.
+AI-generated responses are intended for informational purposes only and should not be considered professional financial advice.

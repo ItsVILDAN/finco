@@ -1,0 +1,23 @@
+# Backend
+backend/.venv/
+backend/.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Signing - never commit
+*.jks
+*.keystore
+key.properties
+
+# Sample statements may contain personal data - keep them local
+samples/private/
+
+# Misc
+build.log
+.DS_Store
+.idea/
+
+# Gradle output
+mobile/android/build/
