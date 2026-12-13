@@ -39,6 +39,10 @@ abstract class FincoApi {
   @DELETE('/transactions/{id}')
   Future<void> deleteTransaction(@Path('id') String id);
 
+  // Supported banks (public)
+  @GET('/banks')
+  Future<List<BankDto>> getBanks();
+
   // Statement import
   @POST('/imports/preview')
   @MultiPart()

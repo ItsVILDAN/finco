@@ -32,12 +32,18 @@ ImportRowDto _row(int i, String desc, ImportRowStatus status) => ImportRowDto(
       status: status,
     );
 
-Widget _app(AuthState auth, ImportState import, {List<ImportBatchEntry> history = const []}) =>
+Widget _app(
+  AuthState auth,
+  ImportState import, {
+  List<ImportBatchEntry> history = const [],
+  List<BankDto> banks = const [],
+}) =>
     ProviderScope(
       overrides: [
         authStateProvider.overrideWith(() => _FakeAuth(auth)),
         importNotifierProvider.overrideWith(() => _FakeImport(import)),
         importHistoryProvider.overrideWith((ref) => Stream.value(history)),
+        supportedBanksProvider.overrideWith((ref) async => banks),
       ],
       child: const MaterialApp(home: ImportScreen()),
     );
@@ -110,5 +116,34 @@ void main() {
     await tester.pump();
     expect(box(2).value, isTrue);
     expect(find.text('Import 2'), findsOneWidget);
+  });
+
+  testWidgets('supported banks: error state offers retry', (tester) async {
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        authStateProvider.overrideWith(
+          () => _FakeAuth(const AuthState.signedIn(AuthUser(id: '1', email: 'me@finco.app'))),
+        ),
+        importNotifierProvider.overrideWith(() => _FakeImport(const ImportIdle())),
+        importHistoryProvider.overrideWith((ref) => Stream.value(const [])),
+        supportedBanksProvider.overrideWith((ref) async => throw Exception('offline')),
+      ],
+      child: const MaterialApp(home: ImportScreen()),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Supported banks'), findsOneWidget);
+    expect(find.text('Could not load supported banks'), findsOneWidget);
+    expect(find.byKey(const Key('banks_retry')), findsOneWidget);
+  });
+
+  testWidgets('supported banks: empty list shows an empty state', (tester) async {
+    await tester.pumpWidget(_app(
+      const AuthState.signedIn(AuthUser(id: '1', email: 'me@finco.app')),
+      const ImportIdle(),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No banks available'), findsOneWidget);
   });
 }

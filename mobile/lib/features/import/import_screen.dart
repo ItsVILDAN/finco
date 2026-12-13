@@ -10,6 +10,7 @@ import '../../data/remote/dto.dart';
 import '../auth/auth_notifier.dart';
 import '../auth/sign_in_prompt.dart';
 import 'import_notifier.dart';
+import 'widgets/supported_banks.dart';
 
 final _dateFmt = DateFormat('dd MMM yyyy');
 final _dateTimeFmt = DateFormat('dd MMM yyyy, HH:mm');
@@ -141,6 +142,8 @@ class _StartView extends ConsumerWidget {
             ),
           ),
         ),
+        const SizedBox(height: 24),
+        const SupportedBanksSection(),
         const SizedBox(height: 24),
         Text('Import history', style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),

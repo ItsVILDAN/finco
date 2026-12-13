@@ -288,3 +288,19 @@ Map<String, dynamic> _$AnalyzeResponseDtoToJson(AnalyzeResponseDto instance) =>
       'cached': instance.cached,
       'generated_at': instance.generatedAt,
     };
+
+BankDto _$BankDtoFromJson(Map<String, dynamic> json) => BankDto(
+  id: json['id'] as String,
+  name: json['name'] as String,
+  country: json['country'] as String,
+  formats: (json['formats'] as List<dynamic>).map((e) => e as String).toList(),
+  logoUrl: json['logo_url'] as String,
+);
+
+Map<String, dynamic> _$BankDtoToJson(BankDto instance) => <String, dynamic>{
+  'id': instance.id,
+  'name': instance.name,
+  'country': instance.country,
+  'formats': instance.formats,
+  'logo_url': instance.logoUrl,
+};

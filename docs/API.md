@@ -40,6 +40,14 @@ Errors: `{"detail": "<message>"}` with a 4xx/5xx status.
 | POST | /transactions/sync | `{transactions: [Transaction]}` — upsert by id, last `updated_at` wins | `{synced_ids: [id], server_time}` |
 | DELETE | /transactions/{id} | – | 204 |
 
+## Supported banks (public)
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | /banks | – | `[{id, name, country, formats: [str], logo_url}]` |
+| GET | /static/banks/{file}.png | – | PNG logo (loaded by the app with `cached_network_image`) |
+
+`logo_url` is absolute and built from the host the client called (e.g. `http://10.0.2.2:8000/static/banks/mbank.png`).
+
 ## Statement import (MBank first)
 | Method | Path | Body | Response |
 |---|---|---|---|

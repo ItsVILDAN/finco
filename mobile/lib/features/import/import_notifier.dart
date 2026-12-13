@@ -139,6 +139,12 @@ class ImportNotifier extends Notifier<ImportState> {
 final importNotifierProvider = NotifierProvider<ImportNotifier, ImportState>(ImportNotifier.new);
 
 /// Past imports from the local ImportBatches table (reactive).
+/// Supported banks from `GET /banks`; the import screen shows their logos.
+final supportedBanksProvider = FutureProvider.autoDispose<List<BankDto>>(
+  (ref) => ref.watch(importRepositoryProvider).supportedBanks(),
+  retry: (_, _) => null,
+);
+
 final importHistoryProvider = StreamProvider<List<ImportBatchEntry>>(
   (ref) => ref.watch(importRepositoryProvider).watchBatches(),
 );

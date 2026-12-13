@@ -345,3 +345,28 @@ class AnalyzeResponseDto {
       _$AnalyzeResponseDtoFromJson(json);
   Map<String, dynamic> toJson() => _$AnalyzeResponseDtoToJson(this);
 }
+
+// ---------------------------------------------------------------------------
+// Supported banks
+
+@JsonSerializable(fieldRename: FieldRename.snake)
+class BankDto {
+  const BankDto({
+    required this.id,
+    required this.name,
+    required this.country,
+    required this.formats,
+    required this.logoUrl,
+  });
+
+  final String id;
+  final String name;
+  final String country;
+  final List<String> formats;
+
+  /// Absolute URL of a PNG logo served by the backend.
+  final String logoUrl;
+
+  factory BankDto.fromJson(Map<String, dynamic> json) => _$BankDtoFromJson(json);
+  Map<String, dynamic> toJson() => _$BankDtoToJson(this);
+}

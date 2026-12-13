@@ -35,6 +35,15 @@ class ImportRepository {
 
   static const allowedExtensions = ['xls', 'xlsx', 'pdf'];
 
+  /// Banks the server can parse, with logo URLs for the import screen.
+  Future<List<BankDto>> supportedBanks() async {
+    try {
+      return await _api.getBanks();
+    } catch (e) {
+      throw AppException.from(e);
+    }
+  }
+
   Future<ImportPreviewDto> preview(String fileName, Uint8List bytes) async {
     try {
       return await _api.previewImport(MultipartFile.fromBytes(bytes, filename: fileName));
