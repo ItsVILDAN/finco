@@ -66,6 +66,21 @@ class $CategoriesTable extends Categories
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _excludeFromStatsMeta = const VerificationMeta(
+    'excludeFromStats',
+  );
+  @override
+  late final GeneratedColumn<bool> excludeFromStats = GeneratedColumn<bool>(
+    'exclude_from_stats',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("exclude_from_stats" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -73,6 +88,7 @@ class $CategoriesTable extends Categories
     type,
     iconCodePoint,
     colorValue,
+    excludeFromStats,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -116,6 +132,15 @@ class $CategoriesTable extends Categories
     } else if (isInserting) {
       context.missing(_colorValueMeta);
     }
+    if (data.containsKey('exclude_from_stats')) {
+      context.handle(
+        _excludeFromStatsMeta,
+        excludeFromStats.isAcceptableOrUnknown(
+          data['exclude_from_stats']!,
+          _excludeFromStatsMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -147,6 +172,10 @@ class $CategoriesTable extends Categories
         DriftSqlType.int,
         data['${effectivePrefix}color_value'],
       )!,
+      excludeFromStats: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}exclude_from_stats'],
+      )!,
     );
   }
 
@@ -165,12 +194,14 @@ class CategoryEntry extends DataClass implements Insertable<CategoryEntry> {
   final TransactionType type;
   final int iconCodePoint;
   final int colorValue;
+  final bool excludeFromStats;
   const CategoryEntry({
     required this.id,
     required this.name,
     required this.type,
     required this.iconCodePoint,
     required this.colorValue,
+    required this.excludeFromStats,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -184,6 +215,7 @@ class CategoryEntry extends DataClass implements Insertable<CategoryEntry> {
     }
     map['icon_code_point'] = Variable<int>(iconCodePoint);
     map['color_value'] = Variable<int>(colorValue);
+    map['exclude_from_stats'] = Variable<bool>(excludeFromStats);
     return map;
   }
 
@@ -194,6 +226,7 @@ class CategoryEntry extends DataClass implements Insertable<CategoryEntry> {
       type: Value(type),
       iconCodePoint: Value(iconCodePoint),
       colorValue: Value(colorValue),
+      excludeFromStats: Value(excludeFromStats),
     );
   }
 
@@ -210,6 +243,7 @@ class CategoryEntry extends DataClass implements Insertable<CategoryEntry> {
       ),
       iconCodePoint: serializer.fromJson<int>(json['iconCodePoint']),
       colorValue: serializer.fromJson<int>(json['colorValue']),
+      excludeFromStats: serializer.fromJson<bool>(json['excludeFromStats']),
     );
   }
   @override
@@ -223,6 +257,7 @@ class CategoryEntry extends DataClass implements Insertable<CategoryEntry> {
       ),
       'iconCodePoint': serializer.toJson<int>(iconCodePoint),
       'colorValue': serializer.toJson<int>(colorValue),
+      'excludeFromStats': serializer.toJson<bool>(excludeFromStats),
     };
   }
 
@@ -232,12 +267,14 @@ class CategoryEntry extends DataClass implements Insertable<CategoryEntry> {
     TransactionType? type,
     int? iconCodePoint,
     int? colorValue,
+    bool? excludeFromStats,
   }) => CategoryEntry(
     id: id ?? this.id,
     name: name ?? this.name,
     type: type ?? this.type,
     iconCodePoint: iconCodePoint ?? this.iconCodePoint,
     colorValue: colorValue ?? this.colorValue,
+    excludeFromStats: excludeFromStats ?? this.excludeFromStats,
   );
   CategoryEntry copyWithCompanion(CategoriesCompanion data) {
     return CategoryEntry(
@@ -250,6 +287,9 @@ class CategoryEntry extends DataClass implements Insertable<CategoryEntry> {
       colorValue: data.colorValue.present
           ? data.colorValue.value
           : this.colorValue,
+      excludeFromStats: data.excludeFromStats.present
+          ? data.excludeFromStats.value
+          : this.excludeFromStats,
     );
   }
 
@@ -260,13 +300,15 @@ class CategoryEntry extends DataClass implements Insertable<CategoryEntry> {
           ..write('name: $name, ')
           ..write('type: $type, ')
           ..write('iconCodePoint: $iconCodePoint, ')
-          ..write('colorValue: $colorValue')
+          ..write('colorValue: $colorValue, ')
+          ..write('excludeFromStats: $excludeFromStats')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, type, iconCodePoint, colorValue);
+  int get hashCode =>
+      Object.hash(id, name, type, iconCodePoint, colorValue, excludeFromStats);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -275,7 +317,8 @@ class CategoryEntry extends DataClass implements Insertable<CategoryEntry> {
           other.name == this.name &&
           other.type == this.type &&
           other.iconCodePoint == this.iconCodePoint &&
-          other.colorValue == this.colorValue);
+          other.colorValue == this.colorValue &&
+          other.excludeFromStats == this.excludeFromStats);
 }
 
 class CategoriesCompanion extends UpdateCompanion<CategoryEntry> {
@@ -284,12 +327,14 @@ class CategoriesCompanion extends UpdateCompanion<CategoryEntry> {
   final Value<TransactionType> type;
   final Value<int> iconCodePoint;
   final Value<int> colorValue;
+  final Value<bool> excludeFromStats;
   const CategoriesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.type = const Value.absent(),
     this.iconCodePoint = const Value.absent(),
     this.colorValue = const Value.absent(),
+    this.excludeFromStats = const Value.absent(),
   });
   CategoriesCompanion.insert({
     this.id = const Value.absent(),
@@ -297,6 +342,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryEntry> {
     required TransactionType type,
     required int iconCodePoint,
     required int colorValue,
+    this.excludeFromStats = const Value.absent(),
   }) : name = Value(name),
        type = Value(type),
        iconCodePoint = Value(iconCodePoint),
@@ -307,6 +353,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryEntry> {
     Expression<String>? type,
     Expression<int>? iconCodePoint,
     Expression<int>? colorValue,
+    Expression<bool>? excludeFromStats,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -314,6 +361,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryEntry> {
       if (type != null) 'type': type,
       if (iconCodePoint != null) 'icon_code_point': iconCodePoint,
       if (colorValue != null) 'color_value': colorValue,
+      if (excludeFromStats != null) 'exclude_from_stats': excludeFromStats,
     });
   }
 
@@ -323,6 +371,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryEntry> {
     Value<TransactionType>? type,
     Value<int>? iconCodePoint,
     Value<int>? colorValue,
+    Value<bool>? excludeFromStats,
   }) {
     return CategoriesCompanion(
       id: id ?? this.id,
@@ -330,6 +379,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryEntry> {
       type: type ?? this.type,
       iconCodePoint: iconCodePoint ?? this.iconCodePoint,
       colorValue: colorValue ?? this.colorValue,
+      excludeFromStats: excludeFromStats ?? this.excludeFromStats,
     );
   }
 
@@ -353,6 +403,9 @@ class CategoriesCompanion extends UpdateCompanion<CategoryEntry> {
     if (colorValue.present) {
       map['color_value'] = Variable<int>(colorValue.value);
     }
+    if (excludeFromStats.present) {
+      map['exclude_from_stats'] = Variable<bool>(excludeFromStats.value);
+    }
     return map;
   }
 
@@ -363,7 +416,8 @@ class CategoriesCompanion extends UpdateCompanion<CategoryEntry> {
           ..write('name: $name, ')
           ..write('type: $type, ')
           ..write('iconCodePoint: $iconCodePoint, ')
-          ..write('colorValue: $colorValue')
+          ..write('colorValue: $colorValue, ')
+          ..write('excludeFromStats: $excludeFromStats')
           ..write(')'))
         .toString();
   }
@@ -1670,6 +1724,7 @@ typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
   required TransactionType type,
   required int iconCodePoint,
   required int colorValue,
+  Value<bool> excludeFromStats,
 });
 typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
   Value<int> id,
@@ -1677,6 +1732,7 @@ typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
   Value<TransactionType> type,
   Value<int> iconCodePoint,
   Value<int> colorValue,
+  Value<bool> excludeFromStats,
 });
 
 final class $$CategoriesTableReferences
@@ -1734,6 +1790,11 @@ class $$CategoriesTableFilterComposer
 
   ColumnFilters<int> get colorValue => $composableBuilder(
     column: $table.colorValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get excludeFromStats => $composableBuilder(
+    column: $table.excludeFromStats,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1796,6 +1857,11 @@ class $$CategoriesTableOrderingComposer
     column: $table.colorValue,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get excludeFromStats => $composableBuilder(
+    column: $table.excludeFromStats,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CategoriesTableAnnotationComposer
@@ -1823,6 +1889,11 @@ class $$CategoriesTableAnnotationComposer
 
   GeneratedColumn<int> get colorValue => $composableBuilder(
     column: $table.colorValue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get excludeFromStats => $composableBuilder(
+    column: $table.excludeFromStats,
     builder: (column) => column,
   );
 
@@ -1885,12 +1956,14 @@ class $$CategoriesTableTableManager
                 Value<TransactionType> type = const Value.absent(),
                 Value<int> iconCodePoint = const Value.absent(),
                 Value<int> colorValue = const Value.absent(),
+                Value<bool> excludeFromStats = const Value.absent(),
               }) => CategoriesCompanion(
                 id: id,
                 name: name,
                 type: type,
                 iconCodePoint: iconCodePoint,
                 colorValue: colorValue,
+                excludeFromStats: excludeFromStats,
               ),
           createCompanionCallback:
               ({
@@ -1899,12 +1972,14 @@ class $$CategoriesTableTableManager
                 required TransactionType type,
                 required int iconCodePoint,
                 required int colorValue,
+                Value<bool> excludeFromStats = const Value.absent(),
               }) => CategoriesCompanion.insert(
                 id: id,
                 name: name,
                 type: type,
                 iconCodePoint: iconCodePoint,
                 colorValue: colorValue,
+                excludeFromStats: excludeFromStats,
               ),
           withReferenceMapper: (p0) => p0
               .map(

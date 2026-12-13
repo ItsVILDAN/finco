@@ -71,6 +71,7 @@ dev_dependencies:
   drift_dev: ^2.36.0
   freezed: ^4.0.3
   mocktail: ^1.0.5
+  sqlite3: ^3.5.2
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

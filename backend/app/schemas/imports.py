@@ -16,6 +16,7 @@ class PreviewRow(BaseModel):
     amount_minor: int
     currency: str
     type: TxType
+    category_name: str | None = None
     external_id: str | None
     fingerprint: str
     status: RowStatus

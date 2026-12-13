@@ -93,18 +93,25 @@ class AnalyticsRepository {
   static final uncategorizedColor = Colors.grey.toARGB32();
 
   /// All-time balance: income − expense.
-  Stream<int> watchBalance() => _watchTotals(null).map((t) => t.netMinor);
+  /// Includes own-account moves: they change the balance even though they are
+  /// neither income nor spending.
+  Stream<int> watchBalance() => _watchTotals(null, countedOnly: false).map((t) => t.netMinor);
 
   /// Income/expense totals for [range].
-  Stream<PeriodTotals> watchTotals(DateRange range) => _watchTotals(range);
+  Stream<PeriodTotals> watchTotals(DateRange range) => _watchTotals(range, countedOnly: true);
 
-  Stream<PeriodTotals> _watchTotals(DateRange? range) {
+  Stream<PeriodTotals> _watchTotals(DateRange? range, {required bool countedOnly}) {
     final t = _db.transactions;
+    final c = _db.categories;
     final total = t.amountMinor.sum();
-    final q = _db.selectOnly(t)
+    final q = _db.selectOnly(t).join([leftOuterJoin(c, c.id.equalsExp(t.categoryId))])
       ..addColumns([t.type, total])
       ..groupBy([t.type]);
-    if (range != null) q.where(_inRange(range));
+    final filters = [
+      if (range != null) _inRange(range),
+      if (countedOnly) _counted,
+    ];
+    if (filters.isNotEmpty) q.where(filters.reduce((a, b) => a & b));
     return q.watch().map((rows) {
       var income = 0, expense = 0;
       for (final row in rows) {
@@ -129,16 +136,21 @@ class AnalyticsRepository {
     final first = DateTime(endMonth.year, endMonth.month - months + 1);
     final end = DateTime(endMonth.year, endMonth.month + 1);
     final t = _db.transactions;
+    final c = _db.categories;
     // Dates are stored as unix seconds; bucket them by *local* month in SQL.
+    // Columns are qualified: both tables have a `type` column.
+    final tt = t.actualTableName, ct = c.actualTableName;
     return _db
         .customSelect(
-          "SELECT strftime('%Y-%m', ${t.date.name}, 'unixepoch', 'localtime') AS ym, "
-          '${t.type.name} AS type, SUM(${t.amountMinor.name}) AS total '
-          'FROM ${t.actualTableName} '
-          'WHERE ${t.date.name} >= ? AND ${t.date.name} < ? '
-          'GROUP BY ym, type',
+          "SELECT strftime('%Y-%m', $tt.${t.date.name}, 'unixepoch', 'localtime') AS ym, "
+          '$tt.${t.type.name} AS tx_type, SUM($tt.${t.amountMinor.name}) AS total '
+          'FROM $tt '
+          'LEFT JOIN $ct ON $ct.${c.id.name} = $tt.${t.categoryId.name} '
+          'WHERE $tt.${t.date.name} >= ? AND $tt.${t.date.name} < ? '
+          'AND COALESCE($ct.${c.excludeFromStats.name}, 0) = 0 '
+          'GROUP BY ym, tx_type',
           variables: [Variable<DateTime>(first), Variable<DateTime>(end)],
-          readsFrom: {t},
+          readsFrom: {t, c},
         )
         .watch()
         .map((rows) {
@@ -147,7 +159,7 @@ class AnalyticsRepository {
       for (final row in rows) {
         final key = row.read<String>('ym');
         final total = row.read<int>('total');
-        if (row.read<String>('type') == TransactionType.income.name) {
+        if (row.read<String>('tx_type') == TransactionType.income.name) {
           income[key] = (income[key] ?? 0) + total;
         } else {
           expense[key] = (expense[key] ?? 0) + total;
@@ -175,7 +187,7 @@ class AnalyticsRepository {
     final total = t.amountMinor.sum();
     final q = _db.selectOnly(t).join([leftOuterJoin(c, c.id.equalsExp(t.categoryId))])
       ..addColumns([t.categoryId, c.name, c.iconCodePoint, c.colorValue, total])
-      ..where(t.type.equalsValue(TransactionType.expense) & _inRange(range))
+      ..where(t.type.equalsValue(TransactionType.expense) & _inRange(range) & _counted)
       ..groupBy([t.categoryId])
       ..orderBy([OrderingTerm.desc(total)]);
     return q.watch().map((rows) => [
@@ -199,7 +211,7 @@ class AnalyticsRepository {
     final t = _db.transactions;
     final c = _db.categories;
     final q = _db.select(t).join([leftOuterJoin(c, c.id.equalsExp(t.categoryId))])
-      ..where(type == null ? _inRange(range) : _inRange(range) & t.type.equalsValue(type))
+      ..where(type == null ? _inRange(range) & _counted : _inRange(range) & _counted & t.type.equalsValue(type))
       ..orderBy([OrderingTerm.desc(t.amountMinor), OrderingTerm.desc(t.date)])
       ..limit(limit);
     return q.watch().map((rows) => [
@@ -207,6 +219,11 @@ class AnalyticsRepository {
             TransactionWithCategory(row.readTable(t), row.readTableOrNull(c)),
         ]);
   }
+
+  /// Transactions that count as income/spending: uncategorized, or in a category
+  /// not excluded from stats (e.g. not "Own accounts"). Requires a join on categories.
+  Expression<bool> get _counted =>
+      _db.categories.excludeFromStats.isNull() | _db.categories.excludeFromStats.equals(false);
 
   Expression<bool> _inRange(DateRange range) =>
       _db.transactions.date.isBiggerOrEqualValue(range.from) &

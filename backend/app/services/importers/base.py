@@ -13,6 +13,7 @@ class ParsedRow:
     currency: str  # ISO 4217
     type: Literal["income", "expense"]
     external_id: str | None = None
+    category: str | None = None  # suggested category name (bank-specific rules)
 
 
 class StatementParseError(ValueError):

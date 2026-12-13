@@ -12,15 +12,15 @@ void main() {
   "preview_id": "3f1c2a7e-0000-4000-8000-000000000001", "file_name": "statement.xlsx", "bank": "mbank",
   "rows": [{
     "row_index": 0, "date": "2026-11-03T14:22:00", "description": "Globus", "amount_minor": 50000,
-    "currency": "KGS", "type": "expense", "external_id": null, "fingerprint": "abc123",
+    "currency": "KGS", "type": "expense", "category_name": null, "external_id": null, "fingerprint": "abc123",
     "status": "new", "matched_transaction_id": null
   }, {
     "row_index": 1, "date": "2026-11-04T09:00:00", "description": "Salary", "amount_minor": 9000000,
-    "currency": "KGS", "type": "income", "external_id": "TX-1", "fingerprint": "def456",
+    "currency": "KGS", "type": "income", "category_name": null, "external_id": "TX-1", "fingerprint": "def456",
     "status": "existing", "matched_transaction_id": "t-1"
   }, {
     "row_index": 2, "date": "2026-11-05T10:00:00", "description": "Taxi", "amount_minor": 25000,
-    "currency": "KGS", "type": "expense", "external_id": null, "fingerprint": "ghi789",
+    "currency": "KGS", "type": "expense", "category_name": null, "external_id": null, "fingerprint": "ghi789",
     "status": "conflict", "matched_transaction_id": "t-2"
   }],
   "summary": {"new": 10, "existing": 4, "conflict": 1}

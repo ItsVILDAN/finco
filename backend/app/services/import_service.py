@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
 from app.core.security import utcnow
 from app.models import ImportBatch, ImportPreview, Transaction
+from app.services.categories import CategoryResolver
 from app.services.dedup import fingerprints, normalize_description
 from app.services.importers import ParsedRow, StatementParseError, get_parser
 
@@ -114,6 +115,7 @@ async def classify_rows(
                 "amount_minor": row.amount_minor,
                 "currency": row.currency,
                 "type": row.type,
+                "category_name": row.category,
                 "external_id": row.external_id,
                 "fingerprint": fp,
                 "status": status,
@@ -186,6 +188,7 @@ async def confirm_preview(
     db.add(batch)
     await db.flush()
 
+    resolver = CategoryResolver(db, user_id)
     imported: list[Transaction] = []
     for index in sorted(set(accepted)):
         row = rows[index]
@@ -199,6 +202,7 @@ async def confirm_preview(
         )
         if already is not None:  # imported meanwhile (e.g. another preview of same file)
             continue
+        category = await resolver.resolve(row.get("category_name"), row["type"])
         now = utcnow()
         tx = Transaction(
             id=uuid.uuid4(),
@@ -206,8 +210,8 @@ async def confirm_preview(
             type=row["type"],
             amount_minor=row["amount_minor"],
             currency=row["currency"],
-            category_id=None,
-            category=None,
+            category_id=category.id if category else None,
+            category=category,
             description=row["description"],
             date=datetime.fromisoformat(row["date"]),
             source="imported",

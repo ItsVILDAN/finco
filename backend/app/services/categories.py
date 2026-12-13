@@ -5,6 +5,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Category
 
+OWN_ACCOUNTS = "Own accounts"
+
 DEFAULT_CATEGORIES: list[tuple[str, str]] = [
     ("Food", "expense"),
     ("Transport", "expense"),
@@ -13,6 +15,7 @@ DEFAULT_CATEGORIES: list[tuple[str, str]] = [
     ("Health", "expense"),
     ("Entertainment", "expense"),
     ("Transfers", "expense"),
+    (OWN_ACCOUNTS, "expense"),  # moves between own accounts; excluded from analytics
     ("Other", "expense"),
     ("Salary", "income"),
     ("Gifts", "income"),

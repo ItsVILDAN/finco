@@ -30,6 +30,7 @@ void main() {
       type: TransactionType.expense,
       iconCodePoint: Icons.restaurant.codePoint,
       colorValue: Colors.orange.toARGB32(),
+      excludeFromStats: false,
     ),
   ];
 

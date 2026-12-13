@@ -15,7 +15,11 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'finco'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
+
+  /// Category for money moved between the user's own accounts (also used by the
+  /// server's statement import). Its transactions are excluded from analytics.
+  static const ownAccountsCategory = 'Own accounts';
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -27,6 +31,16 @@ class AppDatabase extends _$AppDatabase {
           if (from < 2) {
             await m.createTable(importBatches);
             await m.addColumn(transactions, transactions.importBatchId);
+          }
+          if (from < 3) {
+            await m.addColumn(categories, categories.excludeFromStats);
+            final existing = await (select(categories)..where((c) => c.name.equals(ownAccountsCategory))).getSingleOrNull();
+            if (existing == null) {
+              await into(categories).insert(_ownAccountsCompanion());
+            } else {
+              await (update(categories)..where((c) => c.id.equals(existing.id)))
+                  .write(const CategoriesCompanion(excludeFromStats: Value(true)));
+            }
           }
         },
         beforeOpen: (details) async {
@@ -53,6 +67,15 @@ class AppDatabase extends _$AppDatabase {
         for (final (name, type, icon, color) in seeds)
           CategoriesCompanion.insert(name: name, type: type, iconCodePoint: icon, colorValue: color),
       ]);
+      b.insert(categories, _ownAccountsCompanion());
     });
   }
+
+  static CategoriesCompanion _ownAccountsCompanion() => CategoriesCompanion.insert(
+        name: ownAccountsCategory,
+        type: TransactionType.expense,
+        iconCodePoint: Icons.account_balance.codePoint,
+        colorValue: Colors.cyan.toARGB32(),
+        excludeFromStats: const Value(true),
+      );
 }

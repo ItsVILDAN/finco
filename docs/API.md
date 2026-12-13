@@ -52,7 +52,7 @@ ImportPreview = {
   "preview_id": "uuid", "file_name": "statement.xlsx", "bank": "mbank",
   "rows": [{
     "row_index": 0, "date": "...", "description": "...", "amount_minor": 50000,
-    "currency": "KGS", "type": "expense", "external_id": null, "fingerprint": "...",
+    "currency": "KGS", "type": "expense", "category_name": "Food", "external_id": null, "fingerprint": "...",
     "status": "new | existing | conflict", "matched_transaction_id": null
   }],
   "summary": {"new": 10, "existing": 4, "conflict": 1}

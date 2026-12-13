@@ -373,7 +373,10 @@ class _RowTile extends StatelessWidget {
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(_dateFmt.format(row.date)),
+              Text([
+                if (row.categoryName != null) row.categoryName!,
+                _dateFmt.format(row.date),
+              ].join(' · ')),
               _StatusChip(status: row.status),
             ],
           ),
@@ -381,7 +384,8 @@ class _RowTile extends StatelessWidget {
         trailing: Text(
           amount,
           style: theme.textTheme.titleSmall?.copyWith(
-            color: isExpense ? theme.colorScheme.error : Colors.green.shade700,
+            color: isExpense ? FincoColors.of(context).expense : FincoColors.of(context).income,
+            fontFeatures: AppTheme.tabular,
           ),
         ),
       ),

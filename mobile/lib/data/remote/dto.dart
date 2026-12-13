@@ -180,6 +180,7 @@ class ImportRowDto {
     required this.amountMinor,
     this.currency = 'KGS',
     required this.type,
+    this.categoryName,
     this.externalId,
     this.fingerprint,
     required this.status,
@@ -193,6 +194,8 @@ class ImportRowDto {
   final int amountMinor;
   final String currency;
   final TransactionType type;
+  /// Category suggested by the server's bank rules (e.g. "Transport").
+  final String? categoryName;
   final String? externalId;
   final String? fingerprint;
   final ImportRowStatus status;

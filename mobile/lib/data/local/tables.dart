@@ -9,6 +9,9 @@ class Categories extends Table {
   TextColumn get type => textEnum<TransactionType>()();
   IntColumn get iconCodePoint => integer()();
   IntColumn get colorValue => integer()();
+  // Added in schema v3: categories such as "Own accounts" (moving money between the
+  // user's own accounts) are not income or spending, so analytics skips them.
+  BoolColumn get excludeFromStats => boolean().withDefault(const Constant(false))();
 }
 
 /// Amounts are stored as positive integers in minor units (tiyin/cents);

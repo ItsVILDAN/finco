@@ -31,6 +31,7 @@ TransactionWithCategory _tx(String id, TransactionType type, int amount, String 
         type: TransactionType.expense,
         iconCodePoint: 0xe532,
         colorValue: 0xFFFF9800,
+        excludeFromStats: false,
       ),
     );
 

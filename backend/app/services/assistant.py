@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.security import utcnow
 from app.models import AiCache, Category, Transaction
 from app.services.ai_client import AIClient
+from app.services.categories import OWN_ACCOUNTS
 
 SYSTEM_INSTRUCTION = (
     "You are Finco's friendly personal-finance assistant. You receive ONLY aggregated "
@@ -69,6 +70,8 @@ async def build_aggregates(
     )
     count = 0
     for tdate, ttype, amount, ccy, cat in rows:
+        if cat == OWN_ACCOUNTS:
+            continue  # moving money between own accounts is neither income nor spending
         count += 1
         bucket = per_ccy[ccy]
         month = tdate.strftime("%Y-%m")

@@ -61,6 +61,33 @@ def read_pdf(content: bytes) -> list[Table]:
     tables: list[Table] = []
     with pdfplumber.open(BytesIO(content)) as pdf:
         for page in pdf.pages:
-            for table in page.extract_tables():
-                tables.append([list(row) for row in table])
+            for table in page.find_tables():
+                tables.append(_table_text(page, table))
     return tables
+
+
+def _table_text(page: Any, table: Any) -> Table:
+    """Cell texts, with the outer columns widened to the page edges.
+
+    pdfplumber sometimes misses a table's outer border (seen on the last page of
+    real MBank PDFs), which clips the first character of edge cells, e.g.
+    "13.12.2026" became "3.12.2026". Widening only the outer edges is safe:
+    there is nothing else on those table rows outside the table.
+    """
+    rows: Table = []
+    for row in table.rows:
+        cells = row.cells
+        last = len(cells) - 1
+        texts: list[Any] = []
+        for i, cell in enumerate(cells):
+            if cell is None:
+                texts.append(None)
+                continue
+            x0, top, x1, bottom = cell
+            if i == 0:
+                x0 = 0
+            if i == last:
+                x1 = page.width
+            texts.append(page.within_bbox((x0, top, x1, bottom), strict=False).extract_text() or "")
+        rows.append(texts)
+    return rows

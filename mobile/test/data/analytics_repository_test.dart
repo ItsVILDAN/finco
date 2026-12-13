@@ -104,4 +104,25 @@ void main() {
     expect(largest.map((e) => e.transaction.description), ['big', 'mid']);
     expect(largest.first.category?.name, 'Shopping');
   });
+
+  test('own-account transfers move the balance but are not income or spending', () async {
+    final day = DateTime(2026, 6, 2, 12);
+    await add(TransactionType.income, 50000, day, category: AppDatabase.ownAccountsCategory, desc: 'in');
+    await add(TransactionType.expense, 20000, day, category: AppDatabase.ownAccountsCategory, desc: 'out');
+    await add(TransactionType.expense, 3000, day, category: 'Food', desc: 'lunch');
+    await add(TransactionType.income, 1000, day, desc: 'uncategorized');
+
+    expect(await analytics.watchBalance().first, 50000 - 20000 - 3000 + 1000);
+    final range = DateRange.month(day);
+    final totals = await analytics.watchTotals(range).first;
+    expect(totals.incomeMinor, 1000);
+    expect(totals.expenseMinor, 3000);
+    final series = await analytics.watchMonthlySeries(endMonth: day, months: 1).first;
+    expect(series.single.incomeMinor, 1000);
+    expect(series.single.expenseMinor, 3000);
+    final byCategory = await analytics.watchExpensesByCategory(range).first;
+    expect(byCategory.map((c) => c.name), ['Food']);
+    final largest = await analytics.watchLargestTransactions(range).first;
+    expect(largest.map((e) => e.transaction.description), ['lunch']);
+  });
 }
