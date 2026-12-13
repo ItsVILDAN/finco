@@ -12,7 +12,7 @@ class Settings(BaseSettings):
 
     # AI assistant (server-side only; never sent to the mobile app, never logged)
     gemini_api_key: str | None = None
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash"
 
     # Statement import
     max_upload_mb: int = 10
