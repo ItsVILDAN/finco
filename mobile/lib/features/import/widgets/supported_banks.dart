@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/app_exception.dart';
 import '../../../data/remote/dto.dart';
 import '../import_notifier.dart';
 
@@ -29,7 +30,11 @@ class SupportedBanksSection extends ConsumerWidget {
             child: ListTile(
               leading: Icon(Icons.cloud_off_outlined, color: theme.colorScheme.error),
               title: const Text('Could not load supported banks'),
-              subtitle: Text('$e', maxLines: 2, overflow: TextOverflow.ellipsis),
+              subtitle: Text(
+                AppException.from(e).message,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
               trailing: TextButton(
                 key: const Key('banks_retry'),
                 onPressed: () => ref.invalidate(supportedBanksProvider),
