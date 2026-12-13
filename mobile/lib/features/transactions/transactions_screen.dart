@@ -239,7 +239,10 @@ class _GroupedList extends StatelessWidget {
           background: const _DeleteBackground(),
           child: TransactionTile(
             item: item,
-            onTap: () => context.push(AppRoutes.editTransaction(item.transaction.id)),
+            onTap: () => context.push(
+              AppRoutes.editTransaction(item.transaction.id),
+              extra: item.category,
+            ),
           ),
         );
       },

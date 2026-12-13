@@ -379,15 +379,7 @@ class CategoryBreakdown extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 6),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: share,
-                        minHeight: 8,
-                        color: color,
-                        backgroundColor: tokens.track,
-                      ),
-                    ),
+                    _ShareBar(share: share, color: color, track: tokens.track),
                   ],
                 ),
               );
@@ -426,6 +418,35 @@ class CategoryBreakdown extends StatelessWidget {
   }
 }
 
+/// Horizontal share bar. [AnimatedContainer] grows/shrinks the fill whenever the
+/// share changes (e.g. switching month), and jumps instantly when the user has
+/// asked the system to reduce motion.
+class _ShareBar extends StatelessWidget {
+  const _ShareBar({required this.share, required this.color, required this.track});
+
+  final double share;
+  final Color color;
+  final Color track;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return LayoutBuilder(
+      builder: (context, constraints) => Container(
+        height: 8,
+        decoration: BoxDecoration(color: track, borderRadius: BorderRadius.circular(4)),
+        alignment: Alignment.centerLeft,
+        child: AnimatedContainer(
+          duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 450),
+          curve: Curves.easeOutCubic,
+          width: constraints.maxWidth * share.clamp(0.0, 1.0),
+          decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)),
+        ),
+      ),
+    );
+  }
+}
+
 /// List tile for a transaction; tapping opens the edit screen.
 class TransactionSummaryTile extends StatelessWidget {
   const TransactionSummaryTile({super.key, required this.item});
@@ -453,10 +474,11 @@ class TransactionSummaryTile extends StatelessWidget {
       ),
       trailing: Text(
         '${isIncome ? '+' : '−'}${formatMoney(t.amountMinor, t.currency)}',
+        semanticsLabel: '${t.type.label} ${formatMoney(t.amountMinor, t.currency)}',
         style: Theme.of(context).textTheme.titleSmall
             ?.copyWith(color: amountColor, fontFeatures: AppTheme.tabular),
       ),
-      onTap: () => context.push(AppRoutes.editTransaction(t.id)),
+      onTap: () => context.push(AppRoutes.editTransaction(t.id), extra: c),
     );
   }
 }

@@ -4,6 +4,7 @@ import '../../../data/local/app_database.dart';
 import '../../../data/repositories/transaction_repository.dart';
 import '../application/transaction_grouping.dart';
 import 'transaction_visuals.dart';
+import '../../../core/utils/money.dart';
 
 /// One transaction row: category avatar, description, category/source, signed amount.
 class TransactionTile extends StatelessWidget {
@@ -22,23 +23,27 @@ class TransactionTile extends StatelessWidget {
 
     return ListTile(
       onTap: onTap,
-      leading: CategoryAvatar(category: item.category),
+      leading: Hero(
+        tag: transactionHeroTag(t.id),
+        child: CategoryAvatar(category: item.category),
+      ),
       title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Row(
         children: [
-          Flexible(
-            child: Text(categoryName, maxLines: 1, overflow: TextOverflow.ellipsis),
-          ),
+          Flexible(child: Text(categoryName, maxLines: 1, overflow: TextOverflow.ellipsis)),
           if (imported) ...[
             const SizedBox(width: 6),
             Icon(Icons.file_download_outlined, size: 14, color: theme.colorScheme.outline),
-            Text(' Imported',
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
+            Text(
+              ' Imported',
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
+            ),
           ],
         ],
       ),
       trailing: Text(
         formatSignedMoney(signedAmountMinor(t), t.currency),
+        semanticsLabel: '${t.type.label} ${formatMoney(t.amountMinor, t.currency)}',
         style: theme.textTheme.titleSmall?.copyWith(
           color: amountColor(context, t.type),
           fontWeight: FontWeight.w600,

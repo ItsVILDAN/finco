@@ -87,6 +87,11 @@ String formatDayHeader(DateTime day, {DateTime? now}) {
 
 String formatShortDate(DateTime d) => DateFormat('d MMM y').format(d);
 
+/// Shared [Hero] tag: the avatar in the transactions list flies into the app bar
+/// of the transaction detail/edit screen.
+String transactionHeroTag(String transactionId) =>
+    'transaction-avatar-$transactionId';
+
 /// Round tinted category avatar.
 class CategoryAvatar extends StatelessWidget {
   const CategoryAvatar({super.key, this.category, this.radius = 20});
@@ -100,18 +105,22 @@ class CategoryAvatar extends StatelessWidget {
     final c = category;
     final color = c == null ? scheme.outline : Color(c.colorValue);
     // Rounded square (radius 12 at 40px) per the design system.
-    return Container(
-      width: radius * 2,
-      height: radius * 2,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(radius * 0.6),
-      ),
-      child: Icon(
-        c == null ? Icons.help_outline : categoryIcon(c.iconCodePoint),
-        color: color,
-        size: radius,
+    return Semantics(
+      label: 'Category: ${c?.name ?? 'Uncategorized'}',
+      excludeSemantics: true,
+      child: Container(
+        width: radius * 2,
+        height: radius * 2,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.16),
+          borderRadius: BorderRadius.circular(radius * 0.6),
+        ),
+        child: Icon(
+          c == null ? Icons.help_outline : categoryIcon(c.iconCodePoint),
+          color: color,
+          size: radius,
+        ),
       ),
     );
   }

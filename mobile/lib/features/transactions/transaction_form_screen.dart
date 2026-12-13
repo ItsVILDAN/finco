@@ -12,9 +12,13 @@ import 'widgets/transaction_visuals.dart';
 
 /// Add (`transactionId == null`) or edit a transaction.
 class TransactionFormScreen extends ConsumerWidget {
-  const TransactionFormScreen({super.key, this.transactionId});
+  const TransactionFormScreen({super.key, this.transactionId, this.heroCategory});
 
   final String? transactionId;
+
+  /// Category of the opened transaction, passed by the list so the [Hero]
+  /// avatar can be built before the transaction itself has loaded.
+  final CategoryEntry? heroCategory;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,7 +29,18 @@ class TransactionFormScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEditing ? 'Edit transaction' : 'New transaction'),
+        title: isEditing
+            ? Row(
+                children: [
+                  Hero(
+                    tag: transactionHeroTag(transactionId!),
+                    child: CategoryAvatar(category: heroCategory, radius: 18),
+                  ),
+                  const SizedBox(width: 12),
+                  const Flexible(child: Text('Edit transaction')),
+                ],
+              )
+            : const Text('New transaction'),
         actions: [
           if (isEditing && form.hasValue)
             IconButton(

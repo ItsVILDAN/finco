@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../data/local/app_database.dart';
 import '../../features/analytics/analytics_screen.dart';
 import '../../features/assistant/assistant_screen.dart';
 import '../../features/auth/login_screen.dart';
@@ -47,12 +48,15 @@ final routerProvider = Provider<GoRouter>((ref) => GoRouter(
                     parentNavigatorKey: rootNavigatorKey,
                     builder: (_, _) => const TransactionFormScreen(),
                   ),
-                  // Route with an argument: the transaction id.
+                  // Route with an argument: the transaction id. `extra` optionally
+                  // carries the category so the Hero avatar is ready on the first frame.
                   GoRoute(
                     path: ':id',
                     parentNavigatorKey: rootNavigatorKey,
-                    builder: (_, state) =>
-                        TransactionFormScreen(transactionId: state.pathParameters['id']),
+                    builder: (_, state) => TransactionFormScreen(
+                      transactionId: state.pathParameters['id'],
+                      heroCategory: state.extra is CategoryEntry ? state.extra as CategoryEntry : null,
+                    ),
                   ),
                 ],
               ),

@@ -63,43 +63,101 @@ class DashboardScreen extends ConsumerWidget {
   }
 }
 
-class _DashboardBody extends ConsumerWidget {
+class _DashboardBody extends ConsumerStatefulWidget {
   const _DashboardBody({required this.recent});
   final List<TransactionWithCategory> recent;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_DashboardBody> createState() => _DashboardBodyState();
+}
+
+/// Sections fade and slide in one after another when the dashboard opens.
+/// The [AnimationController] is created in [initState] and disposed in
+/// [dispose]; with "reduce motion" enabled it starts already completed.
+class _DashboardBodyState extends ConsumerState<_DashboardBody>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _entrance = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 700),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_entrance.isAnimating || _entrance.isCompleted) return;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _entrance.value = 1;
+    } else {
+      _entrance.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _entrance.dispose();
+    super.dispose();
+  }
+
+  /// Section [index] animates during its own slice of the controller's timeline.
+  Widget _staggered(int index, Widget child) {
+    final start = (index * 0.12).clamp(0.0, 0.6);
+    final curved = CurvedAnimation(
+      parent: _entrance,
+      curve: Interval(start, start + 0.4, curve: Curves.easeOutCubic),
+    );
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(
+        position: Tween(
+          begin: const Offset(0, 0.08),
+          end: Offset.zero,
+        ).animate(curved),
+        child: child,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final recent = widget.recent;
     final now = ref.watch(analyticsClockProvider)();
+    var i = 0;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
-        const _PeriodSelector(),
+        _staggered(i++, const _PeriodSelector()),
         const SizedBox(height: 16),
-        const _BalanceCard(),
+        _staggered(i++, const _BalanceCard()),
         const SizedBox(height: 16),
-        const _QuickActions(),
+        _staggered(i++, const _QuickActions()),
         const SizedBox(height: 16),
-        SectionCard(
-          title: 'Last 6 months',
-          child: AsyncBody(
-            height: 200,
-            value: ref.watch(
-              monthlySeriesProvider((endMonth: monthStart(now), months: 6)),
+        _staggered(
+          i++,
+          SectionCard(
+            title: 'Last 6 months',
+            child: AsyncBody(
+              height: 200,
+              value: ref.watch(
+                monthlySeriesProvider((endMonth: monthStart(now), months: 6)),
+              ),
+              builder: (data) => IncomeExpenseBarChart(data: data, height: 180),
             ),
-            builder: (data) => IncomeExpenseBarChart(data: data, height: 180),
           ),
         ),
         const SizedBox(height: 16),
-        SectionCard(
-          title: 'Recent transactions',
-          trailing: TextButton(
-            onPressed: () => context.go(AppRoutes.transactions),
-            child: const Text('See all'),
-          ),
-          child: Column(
-            children: [
-              for (final item in recent) TransactionSummaryTile(item: item),
-            ],
+        _staggered(
+          i++,
+          SectionCard(
+            title: 'Recent transactions',
+            trailing: TextButton(
+              onPressed: () => context.go(AppRoutes.transactions),
+              child: const Text('See all'),
+            ),
+            child: Column(
+              children: [
+                for (final item in recent) TransactionSummaryTile(item: item),
+              ],
+            ),
           ),
         ),
       ],
@@ -147,64 +205,74 @@ class _BalanceCard extends ConsumerWidget {
       color: tokens.onBalanceCardMuted,
     );
 
-    return Container(
-      key: const Key('balanceCard'),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: tokens.balanceCard,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Total balance', style: muted?.copyWith(fontSize: 13)),
-          const SizedBox(height: 4),
-          balance.when(
-            data: (b) => FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                formatMoney(b),
+    final balanceText = balance.hasValue
+        ? formatMoney(balance.value!)
+        : 'loading';
+    return Semantics(
+      container: true,
+      label:
+          'Total balance $balanceText. ${period.label}: '
+          'income ${formatMoney(t.incomeMinor)}, expenses ${formatMoney(t.expenseMinor)}',
+      excludeSemantics: true,
+      child: Container(
+        key: const Key('balanceCard'),
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: tokens.balanceCard,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Total balance', style: muted?.copyWith(fontSize: 13)),
+            const SizedBox(height: 4),
+            balance.when(
+              data: (b) => FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  formatMoney(b),
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    color: tokens.onBalanceCard,
+                    fontSize: 32,
+                    letterSpacing: -0.8,
+                    fontFeatures: AppTheme.tabular,
+                  ),
+                ),
+              ),
+              loading: () =>
+                  const SizedBox(height: 40, child: LinearProgressIndicator()),
+              error: (_, _) => Text(
+                '—',
                 style: theme.textTheme.headlineMedium?.copyWith(
                   color: tokens.onBalanceCard,
-                  fontSize: 32,
-                  letterSpacing: -0.8,
-                  fontFeatures: AppTheme.tabular,
                 ),
               ),
             ),
-            loading: () =>
-                const SizedBox(height: 40, child: LinearProgressIndicator()),
-            error: (_, _) => Text(
-              '—',
-              style: theme.textTheme.headlineMedium?.copyWith(
-                color: tokens.onBalanceCard,
-              ),
+            const SizedBox(height: 16),
+            Text(period.label, style: muted),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: _TotalTile(
+                    icon: Icons.arrow_upward,
+                    label: 'Income',
+                    text: '+${formatMoney(t.incomeMinor)}',
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _TotalTile(
+                    icon: Icons.arrow_downward,
+                    label: 'Expenses',
+                    text: '−${formatMoney(t.expenseMinor)}',
+                  ),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 16),
-          Text(period.label, style: muted),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: _TotalTile(
-                  icon: Icons.arrow_upward,
-                  label: 'Income',
-                  text: '+${formatMoney(t.incomeMinor)}',
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _TotalTile(
-                  icon: Icons.arrow_downward,
-                  label: 'Expenses',
-                  text: '−${formatMoney(t.expenseMinor)}',
-                ),
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
