@@ -65,10 +65,10 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Balance'), findsOneWidget);
+    expect(find.text('Total balance'), findsOneWidget);
     expect(find.text(formatMoney(1234567)), findsOneWidget);
-    expect(find.text(formatMoney(500000)), findsOneWidget);
-    expect(find.text(formatMoney(120000)), findsOneWidget);
+    expect(find.text('+${formatMoney(500000)}'), findsOneWidget);
+    expect(find.text('−${formatMoney(120000)}'), findsOneWidget);
     expect(find.text('This month'), findsWidgets);
     expect(find.text('AI insights'), findsOneWidget);
 

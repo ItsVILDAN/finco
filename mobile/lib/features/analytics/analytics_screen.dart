@@ -29,8 +29,11 @@ class AnalyticsScreen extends ConsumerWidget {
             title: 'Income vs expense',
             child: AsyncBody(
               height: 200,
-              value: ref.watch(monthlySeriesProvider((endMonth: month, months: chartMonths))),
-              builder: (data) => IncomeExpenseBarChart(data: data, highlightMonth: month),
+              value: ref.watch(
+                monthlySeriesProvider((endMonth: month, months: chartMonths)),
+              ),
+              builder: (data) =>
+                  IncomeExpenseBarChart(data: data, highlightMonth: month),
             ),
           ),
           const SizedBox(height: 16),
@@ -38,7 +41,7 @@ class AnalyticsScreen extends ConsumerWidget {
             title: 'Spending by category',
             child: AsyncBody(
               value: ref.watch(expensesByCategoryProvider(range)),
-              builder: (data) => CategoryDonutChart(data: data),
+              builder: (data) => CategoryBreakdown(data: data),
             ),
           ),
           const SizedBox(height: 16),
@@ -52,11 +55,20 @@ class AnalyticsScreen extends ConsumerWidget {
                       child: Center(
                         child: Text(
                           'No expenses in ${DateFormat.MMMM().format(month)}',
-                          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                          style: TextStyle(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
+                          ),
                         ),
                       ),
                     )
-                  : Column(children: [for (final item in items) TransactionSummaryTile(item: item)]),
+                  : Column(
+                      children: [
+                        for (final item in items)
+                          TransactionSummaryTile(item: item),
+                      ],
+                    ),
             ),
           ),
         ],
@@ -80,7 +92,10 @@ class _MonthSelector extends ConsumerWidget {
           icon: const Icon(Icons.chevron_left),
           onPressed: notifier.previous,
         ),
-        Text(DateFormat.yMMMM().format(month), style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          DateFormat.yMMMM().format(month),
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         IconButton(
           tooltip: 'Next month',
           icon: const Icon(Icons.chevron_right),
@@ -97,20 +112,35 @@ class _MonthSummary extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final totals = ref.watch(periodTotalsProvider(range)).value ?? const PeriodTotals();
-    return Row(children: [
-      Expanded(child: _Stat(label: 'Income', amount: totals.incomeMinor, color: incomeColorOf(context))),
-      const SizedBox(width: 8),
-      Expanded(child: _Stat(label: 'Expense', amount: totals.expenseMinor, color: expenseColorOf(context))),
-      const SizedBox(width: 8),
-      Expanded(
-        child: _Stat(
-          label: 'Net',
-          amount: totals.netMinor,
-          color: Theme.of(context).colorScheme.onSurface,
+    final totals =
+        ref.watch(periodTotalsProvider(range)).value ?? const PeriodTotals();
+    return Row(
+      children: [
+        Expanded(
+          child: _Stat(
+            label: 'Income',
+            amount: totals.incomeMinor,
+            color: incomeColorOf(context),
+          ),
         ),
-      ),
-    ]);
+        const SizedBox(width: 8),
+        Expanded(
+          child: _Stat(
+            label: 'Expense',
+            amount: totals.expenseMinor,
+            color: expenseColorOf(context),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _Stat(
+            label: 'Net',
+            amount: totals.netMinor,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -127,15 +157,26 @@ class _Stat extends StatelessWidget {
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-          const SizedBox(height: 4),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(formatMoney(amount), style: theme.textTheme.titleSmall?.copyWith(color: color)),
-          ),
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                formatMoney(amount),
+                style: theme.textTheme.titleSmall?.copyWith(color: color),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

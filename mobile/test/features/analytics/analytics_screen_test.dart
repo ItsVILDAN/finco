@@ -4,6 +4,7 @@ import 'package:finco/data/local/app_database.dart';
 import 'package:finco/data/repositories/transaction_repository.dart';
 import 'package:finco/features/analytics/analytics_providers.dart';
 import 'package:finco/features/analytics/analytics_screen.dart';
+import 'package:finco/features/analytics/widgets/analytics_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -62,7 +63,7 @@ void main() {
     expect(find.byType(BarChart), findsOneWidget);
 
     await tester.scrollUntilVisible(find.text('Food'), 200);
-    expect(find.byType(PieChart), findsOneWidget);
+    expect(find.byType(CategoryBreakdown), findsOneWidget);
     expect(find.text('75%'), findsOneWidget);
     expect(find.text('25%'), findsOneWidget);
 

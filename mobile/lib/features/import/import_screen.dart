@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/utils/money.dart';
+import '../../core/theme/app_theme.dart';
 import '../../data/local/app_database.dart';
 import '../../data/remote/dto.dart';
 import '../auth/auth_notifier.dart';
@@ -28,7 +29,8 @@ class ImportScreen extends ConsumerWidget {
     } else if (!auth.isSignedIn) {
       body = const SignInPrompt(
         icon: Icons.upload_file,
-        message: 'Statement import runs on the Finco server, which parses the file and '
+        message:
+            'Statement import runs on the Finco server, which parses the file and '
             'checks for duplicates. Sign in to import your bank statements.',
       );
     } else {
@@ -36,10 +38,18 @@ class ImportScreen extends ConsumerWidget {
         case ImportIdle() || ImportPicking() || ImportUploading():
           body = _StartView(state: state);
         case ImportPreviewReady(:final preview, :final selected):
-          body = _PreviewView(preview: preview, selected: selected, enabled: true);
+          body = _PreviewView(
+            preview: preview,
+            selected: selected,
+            enabled: true,
+          );
           bottom = _PreviewActions(selectedCount: selected.length, busy: false);
         case ImportConfirming(:final preview, :final selected):
-          body = _PreviewView(preview: preview, selected: selected, enabled: false);
+          body = _PreviewView(
+            preview: preview,
+            selected: selected,
+            enabled: false,
+          );
           bottom = _PreviewActions(selectedCount: selected.length, busy: true);
         case ImportDone(:final result):
           body = _DoneView(
@@ -81,11 +91,21 @@ class _StartView extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(children: [
-                  Icon(Icons.account_balance, color: theme.colorScheme.primary),
-                  const SizedBox(width: 12),
-                  Expanded(child: Text('MBank statement', style: theme.textTheme.titleMedium)),
-                ]),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.account_balance,
+                      color: theme.colorScheme.primary,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'MBank statement',
+                        style: theme.textTheme.titleMedium,
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 8),
                 Text(
                   'Choose an exported statement (.xls, .xlsx or .pdf). You will see a preview '
@@ -98,11 +118,17 @@ class _StartView extends ConsumerWidget {
                   width: double.infinity,
                   child: FilledButton.icon(
                     key: const Key('import_pick_file'),
-                    onPressed:
-                        busy ? null : () => ref.read(importNotifierProvider.notifier).pickAndUpload(),
+                    onPressed: busy
+                        ? null
+                        : () => ref
+                              .read(importNotifierProvider.notifier)
+                              .pickAndUpload(),
                     icon: busy
                         ? const SizedBox(
-                            width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
                         : const Icon(Icons.upload_file),
                     label: Text(switch (state) {
                       ImportPicking() => 'Choosing file…',
@@ -123,7 +149,10 @@ class _StartView extends ConsumerWidget {
               ? [
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Text('No imports yet', style: theme.textTheme.bodyMedium),
+                    child: Text(
+                      'No imports yet',
+                      style: theme.textTheme.bodyMedium,
+                    ),
                   ),
                 ]
               : [for (final b in batches) _BatchTile(batch: b)],
@@ -141,23 +170,27 @@ class _BatchTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        child: ListTile(
-          leading: const Icon(Icons.description_outlined),
-          title: Text(batch.fileName, maxLines: 1, overflow: TextOverflow.ellipsis),
-          subtitle: Text(
-            '${_dateTimeFmt.format(batch.importedAt)}\n'
-            '${batch.newCount} new · ${batch.existingCount} already imported · '
-            '${batch.conflictCount} possible duplicates',
-          ),
-          isThreeLine: true,
-        ),
-      );
+    child: ListTile(
+      leading: const Icon(Icons.description_outlined),
+      title: Text(batch.fileName, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text(
+        '${_dateTimeFmt.format(batch.importedAt)}\n'
+        '${batch.newCount} new · ${batch.existingCount} already imported · '
+        '${batch.conflictCount} possible duplicates',
+      ),
+      isThreeLine: true,
+    ),
+  );
 }
 
 // ---------------------------------------------------------------------------
 
 class _PreviewView extends ConsumerWidget {
-  const _PreviewView({required this.preview, required this.selected, required this.enabled});
+  const _PreviewView({
+    required this.preview,
+    required this.selected,
+    required this.enabled,
+  });
   final ImportPreviewDto preview;
   final Set<int> selected;
   final bool enabled;
@@ -181,8 +214,14 @@ class _PreviewView extends ConsumerWidget {
                 runSpacing: 8,
                 children: [
                   _CountChip(status: ImportRowStatus.isNew, count: s.newCount),
-                  _CountChip(status: ImportRowStatus.existing, count: s.existingCount),
-                  _CountChip(status: ImportRowStatus.conflict, count: s.conflictCount),
+                  _CountChip(
+                    status: ImportRowStatus.existing,
+                    count: s.existingCount,
+                  ),
+                  _CountChip(
+                    status: ImportRowStatus.conflict,
+                    count: s.conflictCount,
+                  ),
                 ],
               ),
               if (s.conflictCount > 0) ...[
@@ -208,8 +247,11 @@ class _PreviewView extends ConsumerWidget {
                     return _RowTile(
                       row: row,
                       selected: selected.contains(row.rowIndex),
-                      onToggle: enabled && row.status != ImportRowStatus.existing
-                          ? () => ref.read(importNotifierProvider.notifier).toggleRow(row.rowIndex)
+                      onToggle:
+                          enabled && row.status != ImportRowStatus.existing
+                          ? () => ref
+                                .read(importNotifierProvider.notifier)
+                                .toggleRow(row.rowIndex)
                           : null,
                     );
                   },
@@ -220,21 +262,34 @@ class _PreviewView extends ConsumerWidget {
   }
 }
 
-({String label, IconData icon, Color Function(ColorScheme) color}) _statusStyle(
-        ImportRowStatus s) =>
-    switch (s) {
-      ImportRowStatus.isNew => (label: 'New', icon: Icons.fiber_new, color: (c) => c.primary),
-      ImportRowStatus.existing => (
-          label: 'Already imported',
-          icon: Icons.check_circle_outline,
-          color: (c) => c.outline
-        ),
-      ImportRowStatus.conflict => (
-          label: 'Possible duplicate',
-          icon: Icons.warning_amber,
-          color: (c) => c.error
-        ),
-    };
+/// Status label + tinted chip colours (text is always shown, so meaning
+/// never relies on colour alone).
+({String label, IconData icon, Color bg, Color fg}) _statusStyle(
+  BuildContext context,
+  ImportRowStatus s,
+) {
+  final t = FincoColors.of(context);
+  return switch (s) {
+    ImportRowStatus.isNew => (
+      label: 'New',
+      icon: Icons.fiber_new_outlined,
+      bg: t.successBg,
+      fg: t.successFg,
+    ),
+    ImportRowStatus.existing => (
+      label: 'Already imported',
+      icon: Icons.check_circle_outline,
+      bg: t.neutralBg,
+      fg: t.neutralFg,
+    ),
+    ImportRowStatus.conflict => (
+      label: 'Possible duplicate',
+      icon: Icons.warning_amber_rounded,
+      bg: t.warningBg,
+      fg: t.warningFg,
+    ),
+  };
+}
 
 class _CountChip extends StatelessWidget {
   const _CountChip({required this.status, required this.count});
@@ -243,11 +298,13 @@ class _CountChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = _statusStyle(status);
-    final color = style.color(Theme.of(context).colorScheme);
+    final style = _statusStyle(context, status);
     return Chip(
-      avatar: Icon(style.icon, size: 18, color: color),
+      avatar: Icon(style.icon, size: 18, color: style.fg),
       label: Text('$count ${style.label.toLowerCase()}'),
+      labelStyle: TextStyle(color: style.fg, fontWeight: FontWeight.w600),
+      backgroundColor: style.bg,
+      side: BorderSide.none,
       visualDensity: VisualDensity.compact,
     );
   }
@@ -259,21 +316,31 @@ class _StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = _statusStyle(status);
-    final color = style.color(Theme.of(context).colorScheme);
+    final style = _statusStyle(context, status);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color),
+        color: style.bg,
+        borderRadius: BorderRadius.circular(10),
       ),
-      child: Text(style.label, style: TextStyle(color: color, fontSize: 12)),
+      child: Text(
+        style.label,
+        style: TextStyle(
+          color: style.fg,
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
     );
   }
 }
 
 class _RowTile extends StatelessWidget {
-  const _RowTile({required this.row, required this.selected, required this.onToggle});
+  const _RowTile({
+    required this.row,
+    required this.selected,
+    required this.onToggle,
+  });
   final ImportRowDto row;
   final bool selected;
   final VoidCallback? onToggle;
@@ -282,7 +349,8 @@ class _RowTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isExpense = row.type == TransactionType.expense;
-    final amount = '${isExpense ? '−' : '+'}${formatMoney(row.amountMinor, row.currency)}';
+    final amount =
+        '${isExpense ? '−' : '+'}${formatMoney(row.amountMinor, row.currency)}';
     final dimmed = row.status == ImportRowStatus.existing;
     return Opacity(
       opacity: dimmed ? 0.6 : 1,
@@ -304,7 +372,10 @@ class _RowTile extends StatelessWidget {
             spacing: 8,
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
-            children: [Text(_dateFmt.format(row.date)), _StatusChip(status: row.status)],
+            children: [
+              Text(_dateFmt.format(row.date)),
+              _StatusChip(status: row.status),
+            ],
           ),
         ),
         trailing: Text(
@@ -346,7 +417,10 @@ class _PreviewActions extends ConsumerWidget {
                 onPressed: busy || selectedCount == 0 ? null : notifier.confirm,
                 child: busy
                     ? const SizedBox(
-                        width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
                     : Text('Import $selectedCount'),
               ),
             ),
@@ -360,7 +434,11 @@ class _PreviewActions extends ConsumerWidget {
 // ---------------------------------------------------------------------------
 
 class _DoneView extends ConsumerWidget {
-  const _DoneView({required this.fileName, required this.imported, required this.summary});
+  const _DoneView({
+    required this.fileName,
+    required this.imported,
+    required this.summary,
+  });
   final String fileName;
   final int imported;
   final ImportSummaryDto summary;
@@ -374,17 +452,26 @@ class _DoneView extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.check_circle, size: 72, color: theme.colorScheme.primary),
+            Icon(
+              Icons.check_circle,
+              size: 72,
+              color: theme.colorScheme.primary,
+            ),
             const SizedBox(height: 16),
             Text('Import complete', style: theme.textTheme.headlineSmall),
             const SizedBox(height: 8),
             Text(fileName, textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            Text('$imported transactions imported', style: theme.textTheme.titleMedium),
+            Text(
+              '$imported transactions imported',
+              style: theme.textTheme.titleMedium,
+            ),
             const SizedBox(height: 4),
             Text('${summary.existingCount} already imported were skipped'),
             if (summary.conflictCount > 0)
-              Text('${summary.conflictCount} possible duplicates were reviewed'),
+              Text(
+                '${summary.conflictCount} possible duplicates were reviewed',
+              ),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: () {
@@ -394,7 +481,8 @@ class _DoneView extends ConsumerWidget {
               child: const Text('Done'),
             ),
             TextButton(
-              onPressed: () => ref.read(importNotifierProvider.notifier).reset(),
+              onPressed: () =>
+                  ref.read(importNotifierProvider.notifier).reset(),
               child: const Text('Import another file'),
             ),
           ],
@@ -420,13 +508,26 @@ class _ErrorView extends ConsumerWidget {
           children: [
             Icon(Icons.error_outline, size: 64, color: theme.colorScheme.error),
             const SizedBox(height: 16),
-            Text(error.message, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
+            Text(
+              error.message,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyLarge,
+            ),
             const SizedBox(height: 24),
             if (error.preview != null)
-              FilledButton(onPressed: notifier.backToPreview, child: const Text('Back to preview'))
+              FilledButton(
+                onPressed: notifier.backToPreview,
+                child: const Text('Back to preview'),
+              )
             else
-              FilledButton(onPressed: notifier.pickAndUpload, child: const Text('Choose another file')),
-            TextButton(onPressed: notifier.reset, child: const Text('Start over')),
+              FilledButton(
+                onPressed: notifier.pickAndUpload,
+                child: const Text('Choose another file'),
+              ),
+            TextButton(
+              onPressed: notifier.reset,
+              child: const Text('Start over'),
+            ),
           ],
         ),
       ),

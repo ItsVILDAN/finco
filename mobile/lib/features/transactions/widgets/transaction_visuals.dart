@@ -10,28 +10,61 @@ import '../../../data/local/app_database.dart';
 /// `flutter build apk --release` can still tree-shake the icon font.
 final Map<int, IconData> _categoryIcons = {
   for (final icon in const [
-    Icons.restaurant, Icons.local_cafe, Icons.local_grocery_store, Icons.fastfood,
-    Icons.directions_bus, Icons.directions_car, Icons.local_taxi, Icons.local_gas_station,
-    Icons.flight, Icons.shopping_bag, Icons.shopping_cart, Icons.checkroom,
-    Icons.receipt_long, Icons.receipt, Icons.home, Icons.bolt, Icons.wifi, Icons.phone_android,
-    Icons.local_hospital, Icons.medication, Icons.fitness_center, Icons.spa,
-    Icons.movie, Icons.sports_esports, Icons.music_note, Icons.school, Icons.book,
-    Icons.pets, Icons.child_care, Icons.swap_horiz, Icons.account_balance,
-    Icons.credit_card, Icons.savings, Icons.more_horiz, Icons.work, Icons.card_giftcard,
-    Icons.attach_money, Icons.payments, Icons.trending_up, Icons.business_center,
-    Icons.category, Icons.label,
+    Icons.restaurant,
+    Icons.local_cafe,
+    Icons.local_grocery_store,
+    Icons.fastfood,
+    Icons.directions_bus,
+    Icons.directions_car,
+    Icons.local_taxi,
+    Icons.local_gas_station,
+    Icons.flight,
+    Icons.shopping_bag,
+    Icons.shopping_cart,
+    Icons.checkroom,
+    Icons.receipt_long,
+    Icons.receipt,
+    Icons.home,
+    Icons.bolt,
+    Icons.wifi,
+    Icons.phone_android,
+    Icons.local_hospital,
+    Icons.medication,
+    Icons.fitness_center,
+    Icons.spa,
+    Icons.movie,
+    Icons.sports_esports,
+    Icons.music_note,
+    Icons.school,
+    Icons.book,
+    Icons.pets,
+    Icons.child_care,
+    Icons.swap_horiz,
+    Icons.account_balance,
+    Icons.credit_card,
+    Icons.savings,
+    Icons.more_horiz,
+    Icons.work,
+    Icons.card_giftcard,
+    Icons.attach_money,
+    Icons.payments,
+    Icons.trending_up,
+    Icons.business_center,
+    Icons.category,
+    Icons.label,
   ])
     icon.codePoint: icon,
 };
 
-IconData categoryIcon(int? codePoint) => _categoryIcons[codePoint] ?? Icons.label_outline;
+IconData categoryIcon(int? codePoint) =>
+    _categoryIcons[codePoint] ?? Icons.label_outline;
 
 /// Income/expense colour tuned for the current brightness.
 Color amountColor(BuildContext context, TransactionType type) {
-  final dark = Theme.of(context).brightness == Brightness.dark;
+  final tokens = FincoColors.of(context);
   return switch (type) {
-    TransactionType.income => dark ? const Color(0xFF81C784) : AppTheme.incomeColor,
-    TransactionType.expense => dark ? const Color(0xFFEF9A9A) : AppTheme.expenseColor,
+    TransactionType.income => tokens.income,
+    TransactionType.expense => tokens.expense,
   };
 }
 
@@ -48,7 +81,8 @@ String formatDayHeader(DateTime day, {DateTime? now}) {
   final diff = t.difference(d).inDays;
   if (diff == 0) return 'Today';
   if (diff == 1) return 'Yesterday';
-  return DateFormat(d.year == t.year ? 'EEEE, d MMMM' : 'EEEE, d MMMM y').format(d);
+  return DateFormat(d.year == t.year ? 'EEEE, d MMMM' : 'EEEE, d MMMM y')
+      .format(d);
 }
 
 String formatShortDate(DateTime d) => DateFormat('d MMM y').format(d);
@@ -65,9 +99,15 @@ class CategoryAvatar extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final c = category;
     final color = c == null ? scheme.outline : Color(c.colorValue);
-    return CircleAvatar(
-      radius: radius,
-      backgroundColor: color.withValues(alpha: 0.18),
+    // Rounded square (radius 12 at 40px) per the design system.
+    return Container(
+      width: radius * 2,
+      height: radius * 2,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(radius * 0.6),
+      ),
       child: Icon(
         c == null ? Icons.help_outline : categoryIcon(c.iconCodePoint),
         color: color,

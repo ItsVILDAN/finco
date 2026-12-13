@@ -10,6 +10,7 @@ import '../../../core/utils/money.dart';
 import '../../../data/local/app_database.dart';
 import '../../../data/repositories/analytics_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
+import '../../transactions/widgets/transaction_visuals.dart';
 
 // Constant icons so release builds can still tree-shake the icon font
 // (a non-const `IconData(codePoint)` would break `flutter build apk`).
@@ -37,19 +38,21 @@ IconData categoryIconData(int? codePoint) {
 }
 
 /// Theme-aware income/expense colours (lighter tones in dark mode).
-Color incomeColorOf(BuildContext context) => Theme.of(context).brightness == Brightness.dark
-    ? const Color(0xFF81C784)
-    : AppTheme.incomeColor;
+Color incomeColorOf(BuildContext context) => FincoColors.of(context).income;
 
-Color expenseColorOf(BuildContext context) => Theme.of(context).brightness == Brightness.dark
-    ? const Color(0xFFE57373)
-    : AppTheme.expenseColor;
+Color expenseColorOf(BuildContext context) => FincoColors.of(context).expense;
 
-String _compact(double value) => NumberFormat.compact(locale: 'en_US').format(value);
+String _compact(double value) =>
+    NumberFormat.compact(locale: 'en_US').format(value);
 
 /// Card with a title, optional trailing action and body.
 class SectionCard extends StatelessWidget {
-  const SectionCard({super.key, required this.title, required this.child, this.trailing});
+  const SectionCard({
+    super.key,
+    required this.title,
+    required this.child,
+    this.trailing,
+  });
 
   final String title;
   final Widget child;
@@ -57,27 +60,39 @@ class SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    margin: EdgeInsets.zero,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              Row(children: [
-                Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium)),
-                ?trailing,
-              ]),
-              const SizedBox(height: 12),
-              child,
+              Expanded(
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              ?trailing,
             ],
           ),
-        ),
-      );
+          const SizedBox(height: 12),
+          child,
+        ],
+      ),
+    ),
+  );
 }
 
 /// Renders an [AsyncValue] with compact loading / error placeholders.
 class AsyncBody<T> extends StatelessWidget {
-  const AsyncBody({super.key, required this.value, required this.builder, this.height = 120});
+  const AsyncBody({
+    super.key,
+    required this.value,
+    required this.builder,
+    this.height = 120,
+  });
 
   final AsyncValue<T> value;
   final Widget Function(T data) builder;
@@ -85,21 +100,31 @@ class AsyncBody<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => value.when(
-        data: builder,
-        loading: () => SizedBox(height: height, child: const Center(child: CircularProgressIndicator())),
-        error: (e, _) => SizedBox(
-          height: height,
-          child: Center(
-            child: Text('Could not load data',
-                style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          ),
+    data: builder,
+    loading: () => SizedBox(
+      height: height,
+      child: const Center(child: CircularProgressIndicator()),
+    ),
+    error: (e, _) => SizedBox(
+      height: height,
+      child: Center(
+        child: Text(
+          'Could not load data',
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Grouped income vs expense bars, one group per month.
 class IncomeExpenseBarChart extends StatelessWidget {
-  const IncomeExpenseBarChart({super.key, required this.data, this.highlightMonth, this.height = 200});
+  const IncomeExpenseBarChart({
+    super.key,
+    required this.data,
+    this.highlightMonth,
+    this.height = 200,
+  });
 
   final List<MonthlyTotals> data;
   final DateTime? highlightMonth;
@@ -108,14 +133,20 @@ class IncomeExpenseBarChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final income = incomeColorOf(context);
-    final expense = expenseColorOf(context);
+    // Chart series use blue/amber (not green/red) so the two bars stay
+    // distinguishable for colour-blind users; the legend names them.
+    final tokens = FincoColors.of(context);
+    final income = tokens.chartIncome;
+    final expense = tokens.chartExpense;
     final maxY = data.fold<double>(0, (m, e) {
-      final v = (e.incomeMinor > e.expenseMinor ? e.incomeMinor : e.expenseMinor) / 100;
+      final v =
+          (e.incomeMinor > e.expenseMinor ? e.incomeMinor : e.expenseMinor) /
+          100;
       return v > m ? v : m;
     });
     final top = maxY == 0 ? 100.0 : maxY * 1.15;
-    final labelStyle = Theme.of(context).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant);
+    final labelStyle = Theme.of(context).textTheme.labelSmall
+        ?.copyWith(color: scheme.onSurfaceVariant);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -130,8 +161,10 @@ class IncomeExpenseBarChart extends StatelessWidget {
               gridData: FlGridData(
                 drawVerticalLine: false,
                 horizontalInterval: top / 4,
-                getDrawingHorizontalLine: (_) =>
-                    FlLine(color: scheme.outlineVariant.withValues(alpha: 0.5), strokeWidth: 1),
+                getDrawingHorizontalLine: (_) => FlLine(
+                  color: scheme.outlineVariant.withValues(alpha: 0.5),
+                  strokeWidth: 1,
+                ),
               ),
               titlesData: FlTitlesData(
                 topTitles: const AxisTitles(),
@@ -143,7 +176,10 @@ class IncomeExpenseBarChart extends StatelessWidget {
                     interval: top / 4,
                     getTitlesWidget: (value, meta) => value == meta.max
                         ? const SizedBox.shrink()
-                        : SideTitleWidget(meta: meta, child: Text(_compact(value), style: labelStyle)),
+                        : SideTitleWidget(
+                            meta: meta,
+                            child: Text(_compact(value), style: labelStyle),
+                          ),
                   ),
                 ),
                 bottomTitles: AxisTitles(
@@ -152,9 +188,12 @@ class IncomeExpenseBarChart extends StatelessWidget {
                     reservedSize: 28,
                     getTitlesWidget: (value, meta) {
                       final i = value.toInt();
-                      if (i < 0 || i >= data.length) return const SizedBox.shrink();
+                      if (i < 0 || i >= data.length) {
+                        return const SizedBox.shrink();
+                      }
                       final m = data[i].month;
-                      final selected = highlightMonth != null &&
+                      final selected =
+                          highlightMonth != null &&
                           m.year == highlightMonth!.year &&
                           m.month == highlightMonth!.month;
                       return SideTitleWidget(
@@ -174,10 +213,11 @@ class IncomeExpenseBarChart extends StatelessWidget {
               barTouchData: BarTouchData(
                 touchTooltipData: BarTouchTooltipData(
                   getTooltipColor: (_) => scheme.inverseSurface,
-                  getTooltipItem: (group, groupIndex, rod, rodIndex) => BarTooltipItem(
-                    '${rodIndex == 0 ? 'Income' : 'Expense'}\n${formatMoney((rod.toY * 100).round())}',
-                    TextStyle(color: scheme.onInverseSurface, fontSize: 12),
-                  ),
+                  getTooltipItem: (group, groupIndex, rod, rodIndex) =>
+                      BarTooltipItem(
+                        '${rodIndex == 0 ? 'Income' : 'Expense'}\n${formatMoney((rod.toY * 100).round())}',
+                        TextStyle(color: scheme.onInverseSurface, fontSize: 12),
+                      ),
                 ),
               ),
               barGroups: [
@@ -208,11 +248,11 @@ class IncomeExpenseBarChart extends StatelessWidget {
   }
 
   BarChartRodData _rod(double y, Color color) => BarChartRodData(
-        toY: y,
-        color: color,
-        width: 10,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
-      );
+    toY: y,
+    color: color,
+    width: 10,
+    borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+  );
 }
 
 class LegendDot extends StatelessWidget {
@@ -221,32 +261,45 @@ class LegendDot extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-        const SizedBox(width: 6),
-        Text(label, style: Theme.of(context).textTheme.labelMedium),
-      ]);
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 10,
+        height: 10,
+        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      ),
+      const SizedBox(width: 6),
+      Text(label, style: Theme.of(context).textTheme.labelMedium),
+    ],
+  );
 }
 
-/// Donut of expenses by category with a legend showing amounts and percentages.
-class CategoryDonutChart extends StatelessWidget {
-  const CategoryDonutChart({super.key, required this.data, this.maxSlices = 6});
+/// Expenses by category as labelled horizontal bars (easier to compare than
+/// a donut): colour swatch, name, amount, share and a proportional bar.
+class CategoryBreakdown extends StatelessWidget {
+  const CategoryBreakdown({super.key, required this.data, this.maxRows = 6});
 
   final List<CategoryTotal> data;
-  final int maxSlices;
+  final int maxRows;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final slices = _slices();
-    final total = slices.fold<int>(0, (s, e) => s + e.amountMinor);
+    final tokens = FincoColors.of(context);
+    final rows = _rows();
+    final total = rows.fold<int>(0, (s, e) => s + e.amountMinor);
     if (total == 0) {
       return SizedBox(
         height: 80,
         child: Center(
-          child: Text('No expenses in this period',
-              style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+          child: Text(
+            'No expenses in this period',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
         ),
       );
     }
@@ -254,66 +307,112 @@ class CategoryDonutChart extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          height: 200,
-          child: Stack(alignment: Alignment.center, children: [
-            PieChart(
-              PieChartData(
-                sectionsSpace: 2,
-                centerSpaceRadius: 60,
-                startDegreeOffset: -90,
-                sections: [
-                  for (final s in slices)
-                    PieChartSectionData(
-                      value: s.amountMinor.toDouble(),
-                      color: Color(s.colorValue),
-                      radius: 32,
-                      showTitle: false,
-                      borderSide: BorderSide(color: scheme.surfaceContainerLow, width: 0),
-                    ),
-                ],
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: 'Spent ',
+                style: TextStyle(color: scheme.onSurfaceVariant),
               ),
-            ),
-            Column(mainAxisSize: MainAxisSize.min, children: [
-              Text('Spent', style: theme.textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
-              Text(_compact(total / 100), style: theme.textTheme.titleLarge),
-            ]),
-          ]),
-        ),
-        const SizedBox(height: 12),
-        for (final s in slices)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(children: [
-              CircleAvatar(
-                radius: 14,
-                backgroundColor: Color(s.colorValue).withValues(alpha: 0.18),
-                child: Icon(categoryIconData(s.iconCodePoint), size: 16, color: Color(s.colorValue)),
-              ),
-              const SizedBox(width: 12),
-              Expanded(child: Text(s.name, overflow: TextOverflow.ellipsis)),
-              Text(formatMoney(s.amountMinor), style: theme.textTheme.bodyMedium),
-              const SizedBox(width: 8),
-              SizedBox(
-                width: 48,
-                child: Text(
-                  '${(s.amountMinor * 100 / total).toStringAsFixed(s.amountMinor * 100 / total < 10 ? 1 : 0)}%',
-                  textAlign: TextAlign.end,
-                  style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant),
+              TextSpan(
+                text: formatMoney(total),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: AppTheme.tabular,
                 ),
               ),
-            ]),
+            ],
           ),
+          style: theme.textTheme.bodyLarge,
+        ),
+        const SizedBox(height: 12),
+        for (final r in rows) ...[
+          Builder(
+            builder: (context) {
+              final share = r.amountMinor / total;
+              final color = Color(r.colorValue);
+              return Semantics(
+                label:
+                    '${r.name}: ${formatMoney(r.amountMinor)}, ${_pct(share)}',
+                excludeSemantics: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            color: color,
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            r.name,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          formatMoney(r.amountMinor),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            fontFeatures: AppTheme.tabular,
+                          ),
+                        ),
+                        SizedBox(
+                          width: 48,
+                          child: Text(
+                            _pct(share),
+                            textAlign: TextAlign.end,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                              fontFeatures: AppTheme.tabular,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: share,
+                        minHeight: 8,
+                        color: color,
+                        backgroundColor: tokens.track,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 14),
+        ],
       ],
     );
   }
 
-  /// Top categories, the rest merged into an "Other" slice.
-  List<CategoryTotal> _slices() {
-    final sorted = [...data]..sort((a, b) => b.amountMinor.compareTo(a.amountMinor));
-    if (sorted.length <= maxSlices) return sorted;
-    final head = sorted.take(maxSlices - 1).toList();
-    final rest = sorted.skip(maxSlices - 1).fold<int>(0, (s, e) => s + e.amountMinor);
+  static String _pct(double share) {
+    final p = share * 100;
+    return '${p.toStringAsFixed(p < 10 ? 1 : 0)}%';
+  }
+
+  /// Top categories, the rest merged into "Other categories".
+  List<CategoryTotal> _rows() {
+    final sorted = [...data]
+      ..sort((a, b) => b.amountMinor.compareTo(a.amountMinor));
+    if (sorted.length <= maxRows) return sorted;
+    final head = sorted.take(maxRows - 1).toList();
+    final rest = sorted
+        .skip(maxRows - 1)
+        .fold<int>(0, (s, e) => s + e.amountMinor);
     return [
       ...head,
       CategoryTotal(
@@ -338,21 +437,24 @@ class TransactionSummaryTile extends StatelessWidget {
     final t = item.transaction;
     final c = item.category;
     final isIncome = t.type == TransactionType.income;
-    final color = c != null ? Color(c.colorValue) : Theme.of(context).colorScheme.outline;
-    final amountColor = isIncome ? incomeColorOf(context) : expenseColorOf(context);
-    final title = t.description.isNotEmpty ? t.description : (c?.name ?? 'Transaction');
+    final amountColor = isIncome
+        ? incomeColorOf(context)
+        : expenseColorOf(context);
+    final title = t.description.isNotEmpty
+        ? t.description
+        : (c?.name ?? 'Transaction');
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: CircleAvatar(
-        backgroundColor: color.withValues(alpha: 0.18),
-        child: Icon(categoryIconData(c?.iconCodePoint), color: color, size: 20),
-      ),
+      leading: CategoryAvatar(category: c),
       title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text('${c?.name ?? AnalyticsRepository.uncategorizedName} · '
-          '${DateFormat.yMMMd().format(t.date)}'),
+      subtitle: Text(
+        '${c?.name ?? AnalyticsRepository.uncategorizedName} · '
+        '${DateFormat.yMMMd().format(t.date)}',
+      ),
       trailing: Text(
         '${isIncome ? '+' : '−'}${formatMoney(t.amountMinor, t.currency)}',
-        style: Theme.of(context).textTheme.titleSmall?.copyWith(color: amountColor),
+        style: Theme.of(context).textTheme.titleSmall
+            ?.copyWith(color: amountColor, fontFeatures: AppTheme.tabular),
       ),
       onTap: () => context.push(AppRoutes.editTransaction(t.id)),
     );
