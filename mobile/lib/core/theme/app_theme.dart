@@ -117,10 +117,16 @@ class AppTheme {
   static const incomeColor = Color(0xFF047857);
   static const expenseColor = Color(0xFFB91C1C);
 
+  /// Brand blue. Both schemes start from `ColorScheme.fromSeed` and then pin the
+  /// design-system colours, so any role we do not set still fits the palette.
+  static const seedColor = Color(0xFF1E40AF);
+
+  static ColorScheme _seeded(Brightness brightness) =>
+      ColorScheme.fromSeed(seedColor: seedColor, brightness: brightness);
+
   static ThemeData light() => _build(
     Brightness.light,
-    const ColorScheme(
-      brightness: Brightness.light,
+    _seeded(Brightness.light).copyWith(
       primary: Color(0xFF1E40AF),
       onPrimary: Color(0xFFFFFFFF),
       primaryContainer: Color(0xFFE0E7FF),
@@ -158,8 +164,7 @@ class AppTheme {
 
   static ThemeData dark() => _build(
     Brightness.dark,
-    const ColorScheme(
-      brightness: Brightness.dark,
+    _seeded(Brightness.dark).copyWith(
       primary: Color(0xFF93B4FF),
       onPrimary: Color(0xFF0B1220),
       primaryContainer: Color(0xFF1E3A8A),

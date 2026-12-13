@@ -2,8 +2,7 @@ import '../../../data/local/app_database.dart';
 import '../../../data/repositories/transaction_repository.dart';
 
 /// Positive for income, negative for expense.
-int signedAmountMinor(TransactionEntry t) =>
-    t.type == TransactionType.income ? t.amountMinor : -t.amountMinor;
+int signedAmountMinor(TransactionEntry t) => t.type.sign * t.amountMinor;
 
 class TransactionDayGroup {
   const TransactionDayGroup(this.day, this.items);
