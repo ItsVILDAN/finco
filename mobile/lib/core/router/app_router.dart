@@ -6,6 +6,7 @@ import '../../data/local/app_database.dart';
 import '../../features/analytics/analytics_screen.dart';
 import '../../features/assistant/assistant_screen.dart';
 import '../../features/auth/login_screen.dart';
+import '../../features/categories/categories_screen.dart';
 import '../../features/dashboard/dashboard_screen.dart';
 import '../../features/import/import_screen.dart';
 import '../../features/settings/settings_screen.dart';
@@ -23,6 +24,7 @@ abstract final class AppRoutes {
   static const settings = '/settings';
   static const import = '/import';
   static const assistant = '/assistant';
+  static const categories = '/categories';
   static const login = '/login';
 }
 
@@ -71,6 +73,7 @@ final routerProvider = Provider<GoRouter>((ref) => GoRouter(
         ),
         GoRoute(path: AppRoutes.import, builder: (_, _) => const ImportScreen()),
         GoRoute(path: AppRoutes.assistant, builder: (_, _) => const AssistantScreen()),
+        GoRoute(path: AppRoutes.categories, builder: (_, _) => const CategoriesScreen()),
         GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginScreen()),
       ],
     ));

@@ -140,6 +140,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(AppRoutes.import),
           ),
+          ListTile(
+            leading: const Icon(Icons.category_outlined),
+            title: const Text('Categories'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(AppRoutes.categories),
+          ),
           const ListTile(
             enabled: false,
             leading: Icon(Icons.manage_history),
