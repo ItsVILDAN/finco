@@ -1,3 +1,4 @@
+import 'package:finco/core/background/background_scheduler.dart';
 import 'package:finco/core/di/providers.dart';
 import 'package:finco/core/notifications/notification_service.dart';
 import 'package:finco/core/theme/theme_controller.dart';
@@ -11,6 +12,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class MockNotificationService extends Mock implements NotificationService {}
 
+class _FakeScheduler implements BackgroundScheduler {
+  @override
+  Future<void> scheduleDailyReminder() async {}
+  @override
+  Future<void> cancelDailyReminder() async {}
+  @override
+  Future<void> runReminderNow() async {}
+}
+
 void main() {
   late SharedPreferences prefs;
   late MockNotificationService notifications;
@@ -23,6 +33,7 @@ void main() {
     container = ProviderContainer(overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
       notificationServiceProvider.overrideWithValue(notifications),
+      backgroundSchedulerProvider.overrideWithValue(_FakeScheduler()),
     ]);
     addTearDown(container.dispose);
     await tester.pumpWidget(UncontrolledProviderScope(

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/background/background_scheduler.dart';
 import '../../core/background/background_tasks.dart';
 import '../../core/di/providers.dart';
 import '../../core/notifications/notification_service.dart';
@@ -54,13 +55,16 @@ class SettingsNotifier extends Notifier<SettingsState> {
     await ref.read(sharedPreferencesProvider).setString(currencyKey, currency);
   }
 
-  /// Enabling asks for the notification permission first. If it is denied the
+  /// Enabling asks for the notification permission first, then schedules the
+  /// periodic WorkManager job; disabling cancels it. If permission is denied the
   /// toggle is reverted and `false` is returned so the UI can explain why.
   Future<bool> setRemindersEnabled(bool enabled) async {
     final prefs = ref.read(sharedPreferencesProvider);
+    final scheduler = ref.read(backgroundSchedulerProvider);
     if (!enabled) {
       state = state.copyWith(remindersEnabled: false);
       await prefs.setBool(remindersKey, false);
+      await scheduler.cancelDailyReminder();
       return true;
     }
     state = state.copyWith(remindersEnabled: true);
@@ -68,7 +72,28 @@ class SettingsNotifier extends Notifier<SettingsState> {
     if (!ref.mounted) return granted;
     state = state.copyWith(remindersEnabled: granted);
     await prefs.setBool(remindersKey, granted);
+    if (granted) await scheduler.scheduleDailyReminder();
     return granted;
+  }
+
+  /// Asks WorkManager to run the reminder task once now, then waits (up to
+  /// [timeout]) for the background isolate to record its run.
+  /// Returns true when a new run time was observed.
+  Future<bool> runBackgroundTaskNow({
+    Duration timeout = const Duration(seconds: 15),
+    Duration pollEvery = const Duration(seconds: 1),
+  }) async {
+    final before = state.lastBackgroundRun;
+    await ref.read(backgroundSchedulerProvider).runReminderNow();
+    final deadline = DateTime.now().add(timeout);
+    while (DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(pollEvery);
+      if (!ref.mounted) return false;
+      await refreshLastRun();
+      final after = state.lastBackgroundRun;
+      if (after != null && after != before) return true;
+    }
+    return false;
   }
 
   /// Shows the reminder notification now. Returns false if permission is denied.

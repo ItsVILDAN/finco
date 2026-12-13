@@ -17,6 +17,8 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  bool _running = false;
+
   @override
   void initState() {
     super.initState();
@@ -34,6 +36,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (!ok && mounted) {
       _snack('Notification permission denied. Enable it in system settings to get reminders.');
     }
+  }
+
+  Future<void> _runNow() async {
+    setState(() => _running = true);
+    final ok = await ref.read(settingsProvider.notifier).runBackgroundTaskNow();
+    if (!mounted) return;
+    setState(() => _running = false);
+    _snack(ok ? 'Background task finished' : 'Background task is queued; check back shortly');
   }
 
   Future<void> _sendTest() async {
@@ -92,7 +102,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             key: const Key('remindersSwitch'),
             secondary: const Icon(Icons.notifications_active_outlined),
             title: const Text('Daily reminder'),
-            subtitle: const Text("Remind me to log today's expenses"),
+            subtitle: Text(
+              settings.remindersEnabled
+                  ? 'Scheduled daily via WorkManager · skipped on low battery'
+                  : "Off · background job cancelled",
+            ),
             value: settings.remindersEnabled,
             onChanged: _toggleReminders,
           ),
@@ -105,8 +119,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             leading: const Icon(Icons.history),
             title: const Text('Last background run'),
             subtitle: Text(
-              lastRun == null ? 'Not run yet' : DateFormat('d MMM y, HH:mm').format(lastRun),
+              lastRun == null ? 'Not run yet' : DateFormat('d MMM y, HH:mm:ss').format(lastRun),
             ),
+            trailing: _running
+                ? const SizedBox.square(
+                    dimension: 24,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : TextButton(
+                    key: const Key('runBackgroundNow'),
+                    onPressed: _runNow,
+                    child: const Text('Run now'),
+                  ),
           ),
           const _SectionHeader('Data'),
           ListTile(

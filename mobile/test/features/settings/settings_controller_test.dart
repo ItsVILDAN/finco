@@ -1,3 +1,4 @@
+import 'package:finco/core/background/background_scheduler.dart';
 import 'package:finco/core/background/background_tasks.dart';
 import 'package:finco/core/di/providers.dart';
 import 'package:finco/core/notifications/notification_service.dart';
@@ -9,9 +10,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class MockNotificationService extends Mock implements NotificationService {}
 
+class MockBackgroundScheduler extends Mock implements BackgroundScheduler {}
+
 void main() {
   late SharedPreferences prefs;
   late MockNotificationService notifications;
+  late MockBackgroundScheduler scheduler;
 
   Future<ProviderContainer> makeContainer([Map<String, Object> initial = const {}]) async {
     SharedPreferences.setMockInitialValues(initial);
@@ -19,12 +23,19 @@ void main() {
     final container = ProviderContainer(overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
       notificationServiceProvider.overrideWithValue(notifications),
+      backgroundSchedulerProvider.overrideWithValue(scheduler),
     ]);
     addTearDown(container.dispose);
     return container;
   }
 
-  setUp(() => notifications = MockNotificationService());
+  setUp(() {
+    notifications = MockNotificationService();
+    scheduler = MockBackgroundScheduler();
+    when(() => scheduler.scheduleDailyReminder()).thenAnswer((_) async {});
+    when(() => scheduler.cancelDailyReminder()).thenAnswer((_) async {});
+    when(() => scheduler.runReminderNow()).thenAnswer((_) async {});
+  });
 
   test('defaults: reminders off, KGS currency, no last run', () async {
     final container = await makeContainer();
@@ -64,6 +75,7 @@ void main() {
     expect(ok, isTrue);
     expect(container.read(settingsProvider).remindersEnabled, isTrue);
     expect(prefs.getBool(SettingsNotifier.remindersKey), isTrue);
+    verify(() => scheduler.scheduleDailyReminder()).called(1);
   });
 
   test('disabling reminders does not ask for permission', () async {
@@ -74,6 +86,34 @@ void main() {
 
     expect(container.read(settingsProvider).remindersEnabled, isFalse);
     verifyNever(() => notifications.requestPermission());
+    // Turning the reminder off cancels the periodic WorkManager job.
+    verify(() => scheduler.cancelDailyReminder()).called(1);
+  });
+
+  test('permission denied does not schedule the background job', () async {
+    when(() => notifications.requestPermission()).thenAnswer((_) async => false);
+    final container = await makeContainer();
+
+    await container.read(settingsProvider.notifier).setRemindersEnabled(true);
+
+    verifyNever(() => scheduler.scheduleDailyReminder());
+  });
+
+  test('runBackgroundTaskNow picks up the run recorded by the task', () async {
+    final container = await makeContainer();
+    final ranAt = DateTime(2026, 12, 14, 10, 15, 30);
+    when(() => scheduler.runReminderNow()).thenAnswer((_) async {
+      // What the background isolate does when the one-off task runs.
+      await prefs.setString(BackgroundPrefsKeys.lastBackgroundRun, ranAt.toIso8601String());
+    });
+
+    final ok = await container.read(settingsProvider.notifier).runBackgroundTaskNow(
+          timeout: const Duration(milliseconds: 200),
+          pollEvery: const Duration(milliseconds: 10),
+        );
+
+    expect(ok, isTrue);
+    expect(container.read(settingsProvider).lastBackgroundRun, ranAt);
   });
 
   test('loads persisted values and ignores unsupported currency', () async {

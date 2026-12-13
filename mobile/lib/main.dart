@@ -9,7 +9,7 @@ import 'core/di/providers.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
-  await initBackgroundWork();
+  await initBackgroundWork(prefs);
   runApp(ProviderScope(
     overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
     child: const FincoApp(),
