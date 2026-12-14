@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/network/app_exception.dart';
 import '../../core/network/network_providers.dart';
 import '../../core/network/sync_notifier.dart';
-import '../../data/repositories/assistant_repository.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/sync_repository.dart';
 
@@ -101,7 +100,6 @@ class AuthNotifier extends Notifier<AuthState> {
     try {
       await _repo.logout();
       await ref.read(syncRepositoryProvider).resetCursor();
-      await ref.read(assistantRepositoryProvider).clearCache();
     } catch (_) {
       // Local session is cleared by the repository regardless.
     }

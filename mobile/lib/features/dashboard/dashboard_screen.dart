@@ -34,22 +34,6 @@ class DashboardScreen extends ConsumerWidget {
             Text('Overview', style: theme.textTheme.headlineSmall),
           ],
         ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: IconButton.outlined(
-              tooltip: 'AI insights',
-              style: IconButton.styleFrom(
-                minimumSize: const Size(44, 44),
-                side: BorderSide(color: FincoColors.of(context).border),
-                backgroundColor: theme.cardColor,
-                foregroundColor: theme.colorScheme.primary,
-              ),
-              onPressed: () => context.push(AppRoutes.assistant),
-              icon: const Icon(Icons.auto_awesome_outlined),
-            ),
-          ),
-        ],
       ),
       body: recent.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -355,9 +339,9 @@ class _QuickActions extends StatelessWidget {
       const SizedBox(width: 8),
       Expanded(
         child: _ActionTile(
-          icon: Icons.auto_awesome_outlined,
-          label: 'AI insights',
-          onTap: () => context.push(AppRoutes.assistant),
+          icon: Icons.bar_chart_outlined,
+          label: 'Analytics',
+          onTap: () => context.go(AppRoutes.analytics),
         ),
       ),
     ],

@@ -165,14 +165,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             title: Text('Finco'),
             subtitle: Text('Version $appVersion'),
           ),
-          const ListTile(
-            leading: Icon(Icons.gavel_outlined),
-            title: Text('Disclaimer'),
-            subtitle: Text(
-              'AI insights are generated automatically for information only and are not '
-              'financial advice.',
-            ),
-          ),
         ],
       ),
     );

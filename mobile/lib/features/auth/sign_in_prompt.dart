@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/router/app_router.dart';
 
-/// Shown by online-only features (import, AI assistant) when signed out.
+/// Shown by online-only features (statement import, sync) when signed out.
 class SignInPrompt extends StatelessWidget {
   const SignInPrompt({super.key, required this.icon, required this.message});
 

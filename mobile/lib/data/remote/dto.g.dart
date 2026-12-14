@@ -259,36 +259,6 @@ Map<String, dynamic> _$ImportBatchListDtoToJson(ImportBatchListDto instance) =>
       'batches': instance.batches.map((e) => e.toJson()).toList(),
     };
 
-AnalyzeRequestDto _$AnalyzeRequestDtoFromJson(Map<String, dynamic> json) =>
-    AnalyzeRequestDto(
-      from: json['from'] as String,
-      to: json['to'] as String,
-      question: json['question'] as String?,
-      forceRefresh: json['force_refresh'] as bool? ?? false,
-    );
-
-Map<String, dynamic> _$AnalyzeRequestDtoToJson(AnalyzeRequestDto instance) =>
-    <String, dynamic>{
-      'from': instance.from,
-      'to': instance.to,
-      'question': ?instance.question,
-      'force_refresh': instance.forceRefresh,
-    };
-
-AnalyzeResponseDto _$AnalyzeResponseDtoFromJson(Map<String, dynamic> json) =>
-    AnalyzeResponseDto(
-      summary: json['summary'] as String,
-      cached: json['cached'] as bool? ?? false,
-      generatedAt: json['generated_at'] as String,
-    );
-
-Map<String, dynamic> _$AnalyzeResponseDtoToJson(AnalyzeResponseDto instance) =>
-    <String, dynamic>{
-      'summary': instance.summary,
-      'cached': instance.cached,
-      'generated_at': instance.generatedAt,
-    };
-
 BankDto _$BankDtoFromJson(Map<String, dynamic> json) => BankDto(
   id: json['id'] as String,
   name: json['name'] as String,

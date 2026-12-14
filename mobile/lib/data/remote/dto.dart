@@ -308,45 +308,6 @@ class ImportBatchListDto {
 }
 
 // ---------------------------------------------------------------------------
-// AI assistant
-
-@JsonSerializable(fieldRename: FieldRename.snake, includeIfNull: false)
-class AnalyzeRequestDto {
-  const AnalyzeRequestDto({
-    required this.from,
-    required this.to,
-    this.question,
-    this.forceRefresh = false,
-  });
-
-  /// "YYYY-MM-DD"
-  final String from;
-
-  /// "YYYY-MM-DD"
-  final String to;
-  final String? question;
-  final bool forceRefresh;
-
-  factory AnalyzeRequestDto.fromJson(Map<String, dynamic> json) =>
-      _$AnalyzeRequestDtoFromJson(json);
-  Map<String, dynamic> toJson() => _$AnalyzeRequestDtoToJson(this);
-}
-
-@JsonSerializable(fieldRename: FieldRename.snake)
-class AnalyzeResponseDto {
-  const AnalyzeResponseDto({required this.summary, this.cached = false, required this.generatedAt});
-  final String summary;
-  final bool cached;
-
-  /// Raw ISO timestamp from the server.
-  final String generatedAt;
-
-  factory AnalyzeResponseDto.fromJson(Map<String, dynamic> json) =>
-      _$AnalyzeResponseDtoFromJson(json);
-  Map<String, dynamic> toJson() => _$AnalyzeResponseDtoToJson(this);
-}
-
-// ---------------------------------------------------------------------------
 // Supported banks
 
 @JsonSerializable(fieldRename: FieldRename.snake)

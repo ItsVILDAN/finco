@@ -63,7 +63,7 @@ void main() {
       expect(dto.toJson(), json);
     });
 
-    test('TokenPair, user and analyze request', () {
+    test('TokenPair, user and confirm request', () {
       final pair = TokenPairDto.fromJson({
         'access_token': 'a',
         'refresh_token': 'r',
@@ -72,10 +72,6 @@ void main() {
       });
       expect(pair.expiresIn, 900);
       expect(UserDto.fromJson({'id': 7, 'email': 'x@y.z'}).id, '7');
-      expect(
-        const AnalyzeRequestDto(from: '2026-11-01', to: '2026-11-30').toJson(),
-        {'from': '2026-11-01', 'to': '2026-11-30', 'force_refresh': false},
-      );
       expect(const ConfirmImportRequest(acceptedRowIndexes: [0, 2]).toJson(),
           {'accepted_row_indexes': [0, 2]});
     });

@@ -11,7 +11,7 @@ abstract final class ApiConfig {
 
   static const connectTimeout = Duration(seconds: 10);
 
-  /// Statement parsing and AI analysis can take a while.
+  /// Statement parsing can take a while.
   static const receiveTimeout = Duration(seconds: 60);
   static const sendTimeout = Duration(seconds: 60);
 }

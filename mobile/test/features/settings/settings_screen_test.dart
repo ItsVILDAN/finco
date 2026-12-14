@@ -49,7 +49,7 @@ void main() {
     for (final text in ['Appearance', 'Preferences', 'Notifications', 'Daily reminder']) {
       expect(find.text(text), findsOneWidget);
     }
-    await tester.scrollUntilVisible(find.text('Disclaimer'), 200);
+    await tester.scrollUntilVisible(find.textContaining('Version'), 200);
     expect(find.text('Sign in to sync'), findsOneWidget);
     expect(find.text('Import bank statement'), findsOneWidget);
     expect(find.text('Coming soon'), findsOneWidget);

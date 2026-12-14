@@ -1,6 +1,5 @@
 import 'package:finco/core/network/app_exception.dart';
 import 'package:finco/core/network/network_providers.dart';
-import 'package:finco/data/repositories/assistant_repository.dart';
 import 'package:finco/data/repositories/auth_repository.dart';
 import 'package:finco/data/repositories/sync_repository.dart';
 import 'package:finco/features/auth/auth_notifier.dart';
@@ -12,19 +11,15 @@ class _MockAuthRepo extends Mock implements AuthRepository {}
 
 class _MockSyncRepo extends Mock implements SyncRepository {}
 
-class _MockAssistantRepo extends Mock implements AssistantRepository {}
-
 void main() {
   late _MockAuthRepo auth;
   late _MockSyncRepo sync;
-  late _MockAssistantRepo assistant;
   const user = AuthUser(id: '1', email: 'me@finco.app');
 
   ProviderContainer makeContainer() {
     final c = ProviderContainer(overrides: [
       authRepositoryProvider.overrideWithValue(auth),
       syncRepositoryProvider.overrideWithValue(sync),
-      assistantRepositoryProvider.overrideWithValue(assistant),
     ]);
     addTearDown(c.dispose);
     return c;
@@ -40,10 +35,8 @@ void main() {
   setUp(() {
     auth = _MockAuthRepo();
     sync = _MockSyncRepo();
-    assistant = _MockAssistantRepo();
     when(() => sync.syncNow()).thenAnswer((_) async => const SyncReport(pushed: 0, pulled: 0));
     when(() => sync.resetCursor()).thenAnswer((_) async {});
-    when(() => assistant.clearCache()).thenAnswer((_) async {});
   });
 
   test('restores a stored session as signed in', () async {

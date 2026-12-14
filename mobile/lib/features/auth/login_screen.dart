@@ -92,8 +92,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const SizedBox(height: 12),
                   Text(
                     _registering
-                        ? 'Create an account to import statements, sync and use the AI assistant.'
-                        : 'Sign in to import statements, sync and use the AI assistant.',
+                        ? 'Create an account to import bank statements and sync your data.'
+                        : 'Sign in to import bank statements and sync your data.',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium,
                   ),

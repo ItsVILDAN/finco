@@ -71,7 +71,6 @@ void main() {
     expect(find.text('+${formatMoney(500000)}'), findsOneWidget);
     expect(find.text('−${formatMoney(120000)}'), findsOneWidget);
     expect(find.text('This month'), findsWidgets);
-    expect(find.text('AI insights'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.text('Lunch'), 200);
     expect(find.text('Lunch'), findsOneWidget);

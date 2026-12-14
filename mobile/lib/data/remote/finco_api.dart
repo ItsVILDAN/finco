@@ -57,7 +57,4 @@ abstract class FincoApi {
   @GET('/imports')
   Future<ImportBatchListDto> getImports();
 
-  // AI assistant
-  @POST('/assistant/analyze')
-  Future<AnalyzeResponseDto> analyze(@Body() AnalyzeRequestDto body);
 }
