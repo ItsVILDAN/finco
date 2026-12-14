@@ -37,18 +37,6 @@ Open <http://localhost:8000/health> in a browser. You should see:
 {"status":"ok"}
 ```
 
-## AI insights (Gemini)
-
-The **AI insights** button in the app sends only aggregated totals (no descriptions or names) to Gemini.
-It needs these two lines in `backend\.env` (this file is never committed):
-
-```
-GEMINI_API_KEY=<your key from https://aistudio.google.com/apikey>
-GEMINI_MODEL=gemini-3.5-flash
-```
-
-After changing `.env`, restart the backend (close the **Finco backend** window and run `start.bat` again).
-
 ## Manual start (if the script fails)
 
 **1. Database** (only if it is stopped, PowerShell as Administrator):

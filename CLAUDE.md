@@ -16,9 +16,8 @@ Material 3 · Riverpod `Notifier`/`NotifierProvider` · go_router (bottom nav, o
 - UI -> Notifier (state holder) -> Repository -> Drift / API. No data access in widgets.
 - Offline-first: transaction list reads from Drift; it must work in airplane mode.
 - Inject dependencies through Riverpod providers; never construct repositories in widgets.
-- Mobile never talks to PostgreSQL or Gemini directly. Gemini key lives only in `backend/.env`.
+- Mobile never talks to PostgreSQL directly. Secrets live only in `backend/.env`.
 - Import dedup: bank transaction id when present, else fingerprint; re-import must never delete/replace unrelated rows.
-- Send only aggregated stats to Gemini — no names, account numbers, or raw statement rows.
 
 ## Commands
 mobile:  `flutter pub get` · `dart run build_runner build -d` · `flutter analyze` · `flutter test` · `flutter run` · `flutter build apk --release`

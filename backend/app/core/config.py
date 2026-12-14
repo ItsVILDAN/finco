@@ -10,10 +10,6 @@ class Settings(BaseSettings):
     access_token_minutes: int = 15
     refresh_token_days: int = 30
 
-    # AI assistant (server-side only; never sent to the mobile app, never logged)
-    gemini_api_key: str | None = None
-    gemini_model: str = "gemini-3.5-flash"
-
     # Statement import
     max_upload_mb: int = 10
     import_preview_ttl_minutes: int = 60 * 24

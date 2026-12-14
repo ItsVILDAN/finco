@@ -1,6 +1,6 @@
 # Finco — personal finance tracker for Android
 
-Finco tracks income and expenses. You can add transactions by hand or **import a real bank statement** (MBank, Kyrgyzstan: XLS / XLSX / PDF). The server parses the file, detects duplicates, assigns categories and ignores transfers between your own accounts. The app shows a balance, monthly charts, a category breakdown and an optional **AI spending analysis** (Google Gemini). All data lives in a local database, so the app works fully **offline**, and a WorkManager job sends a daily reminder.
+Finco tracks income and expenses. You can add transactions by hand or **import a real bank statement** (MBank, Kyrgyzstan: XLS / XLSX / PDF). The server parses the file, detects duplicates, assigns categories and ignores transfers between your own accounts. The app shows a balance, monthly charts and a category breakdown. All data lives in a local database, so the app works fully **offline**, and a WorkManager job sends a daily reminder.
 
 **Track: Flutter (Dart 3)**, plus a small FastAPI + PostgreSQL backend.
 
@@ -39,7 +39,6 @@ Import screen, with the bank logo loaded over the network via `cached_network_im
   - 6-month bar chart.
   - Spending by category with animated bars.
   - The *Own accounts* category is excluded from stats.
-- **AI insights:** Gemini gets **only aggregated numbers**, never descriptions or names. The API key stays on the server.
 - **Offline-first:** the UI reads only from Drift. Sync pushes unsynced rows and pulls changes (`updated_since`).
 - **Daily reminder:**
   - Periodic WorkManager job with constraints (skipped on low battery).
@@ -62,7 +61,7 @@ flowchart LR
   DB -. "watch() streams" .-> SH
   BG["WorkManager isolate"] --> KV
   BG --> N["Local notification"]
-  API --> BE["FastAPI + PostgreSQL"] --> G["Gemini (aggregates only)"]
+  API --> BE["FastAPI + PostgreSQL"]
 ```
 
 Screens never contain SQL or HTTP. Every data access goes through a repository that a provider injects. Drift `watch()` streams flow up to the UI, so a database write updates every screen without a manual refresh.
@@ -71,8 +70,8 @@ Screens never contain SQL or HTTP. Every data access goes through a repository t
 mobile/lib/
   core/       di, router, theme, network, lifecycle, background, notifications
   data/       local (Drift tables + DB), remote (Retrofit API + DTOs), repositories
-  features/   dashboard, transactions, analytics, import, assistant, settings, categories, auth
-backend/app/  api/routes, models, schemas, services (importers, dedup, assistant)
+  features/   dashboard, transactions, analytics, import, settings, categories, auth
+backend/app/  api/routes, models, schemas, services (importers, dedup)
 ```
 
 ## Setup
@@ -96,7 +95,7 @@ See [RUN.md](RUN.md) for details.
 
 ```
 cd backend
-copy .env.example .env          # fill in DATABASE_URL, JWT_SECRET, GEMINI_API_KEY
+copy .env.example .env          # fill in DATABASE_URL and JWT_SECRET
 uv sync
 uv run alembic upgrade head
 uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
@@ -130,9 +129,6 @@ The emulator reaches the backend at `10.0.2.2`. For a real phone, build with:
 | `GET /transactions?updated_since=`, `POST /transactions/sync`, `DELETE /transactions/{id}` | Two-way sync |
 | `POST /imports/preview`, `POST /imports/{id}/confirm`, `GET /imports` | Bank statement import |
 | `GET /banks`, `GET /static/banks/*.png` | Supported banks and logos (network images) |
-| `POST /assistant/analyze` | AI spending analysis |
-
-**Google Gemini API** (`gemini-3.5-flash`). Only the backend calls it, and it sends only aggregated totals.
 
 ## Requirement map
 
@@ -140,7 +136,7 @@ The emulator reaches the backend at `10.0.2.2`. For a real phone, build with:
 
 | # | Requirement | Where |
 |---|---|---|
-| 1 | ≥ 4 screens: list, detail, form | [`dashboard_screen.dart`](mobile/lib/features/dashboard/dashboard_screen.dart), [`transactions_screen.dart`](mobile/lib/features/transactions/transactions_screen.dart) (list), [`transaction_form_screen.dart`](mobile/lib/features/transactions/transaction_form_screen.dart) (create form and detail/edit at `/transactions/:id`), [`analytics_screen.dart`](mobile/lib/features/analytics/analytics_screen.dart), [`settings_screen.dart`](mobile/lib/features/settings/settings_screen.dart), [`import_screen.dart`](mobile/lib/features/import/import_screen.dart), [`assistant_screen.dart`](mobile/lib/features/assistant/assistant_screen.dart), [`categories_screen.dart`](mobile/lib/features/categories/categories_screen.dart), [`login_screen.dart`](mobile/lib/features/auth/login_screen.dart) |
+| 1 | ≥ 4 screens: list, detail, form | [`dashboard_screen.dart`](mobile/lib/features/dashboard/dashboard_screen.dart), [`transactions_screen.dart`](mobile/lib/features/transactions/transactions_screen.dart) (list), [`transaction_form_screen.dart`](mobile/lib/features/transactions/transaction_form_screen.dart) (create form and detail/edit at `/transactions/:id`), [`analytics_screen.dart`](mobile/lib/features/analytics/analytics_screen.dart), [`settings_screen.dart`](mobile/lib/features/settings/settings_screen.dart), [`import_screen.dart`](mobile/lib/features/import/import_screen.dart), [`categories_screen.dart`](mobile/lib/features/categories/categories_screen.dart), [`login_screen.dart`](mobile/lib/features/auth/login_screen.dart) |
 | 2 | Lazy list or grid with real data | `ListView.builder` in [`transactions_screen.dart`](mobile/lib/features/transactions/transactions_screen.dart) and `GridView.builder` in [`categories_screen.dart`](mobile/lib/features/categories/categories_screen.dart), both fed by Drift streams |
 | 3 | Material 3, custom colour scheme, light and dark | [`app_theme.dart`](mobile/lib/core/theme/app_theme.dart): `ColorScheme.fromSeed` plus design tokens, and the `FincoColors` `ThemeExtension` |
 | 4–5 | Animation and accessibility | `Hero` (list avatar → detail app bar) in [`transaction_tile.dart`](mobile/lib/features/transactions/widgets/transaction_tile.dart) and the form screen; `AnimatedContainer` share bars in [`analytics_widgets.dart`](mobile/lib/features/analytics/widgets/analytics_widgets.dart); staggered `AnimationController` in [`dashboard_screen.dart`](mobile/lib/features/dashboard/dashboard_screen.dart); `Semantics` labels on the balance card, amounts, avatars and logos |
@@ -178,9 +174,9 @@ The emulator reaches the backend at `10.0.2.2`. For a real phone, build with:
 
 | Check | Command | Result |
 |---|---|---|
-| Mobile tests (unit, widget, navigation) | `cd mobile && flutter test` | 86 passed |
+| Mobile tests (unit, widget, navigation) | `cd mobile && flutter test` | 82 passed |
 | Static analysis | `flutter analyze` | No issues found |
-| Backend tests | `cd backend && uv run pytest` | 48 passed |
+| Backend tests | `cd backend && uv run pytest` | 45 passed |
 | Backend lint | `uv run ruff check .` | All checks passed |
 
 Unit tests use in-memory Drift and mocktail fakes; there are no real network calls. Widget tests use `ProviderScope` overrides.
@@ -188,8 +184,7 @@ Unit tests use in-memory Drift and mocktail fakes; there are no real network cal
 ## Security
 
 - No secrets are in git:
-  - `backend/.env` (database password, JWT secret, Gemini key);
+  - `backend/.env` (database password, JWT secret);
   - `android/key.properties` and `*.jks`;
   - real bank statements (`samples/private/`).
 - JWT tokens are stored in `flutter_secure_storage`.
-- Gemini receives only aggregated numbers.

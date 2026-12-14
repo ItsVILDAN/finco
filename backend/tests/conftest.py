@@ -15,20 +15,8 @@ import app.models  # noqa: F401
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
-from app.services.ai_client import get_ai_client
 
 FIXTURES = Path(__file__).parent / "fixtures"
-
-
-class FakeAIClient:
-    model = "fake-model"
-
-    def __init__(self) -> None:
-        self.calls: list[tuple[str, str]] = []
-
-    async def generate(self, system_instruction: str, prompt: str) -> str:
-        self.calls.append((system_instruction, prompt))
-        return f"Analysis #{len(self.calls)}\n\n_This is not financial advice._"
 
 
 @pytest.fixture
@@ -45,20 +33,14 @@ async def session_factory() -> AsyncIterator[async_sessionmaker[AsyncSession]]:
 
 
 @pytest.fixture
-def fake_ai() -> FakeAIClient:
-    return FakeAIClient()
-
-
-@pytest.fixture
 async def client(
-    session_factory: async_sessionmaker[AsyncSession], fake_ai: FakeAIClient
+    session_factory: async_sessionmaker[AsyncSession],
 ) -> AsyncIterator[AsyncClient]:
     async def _get_db() -> AsyncIterator[AsyncSession]:
         async with session_factory() as session:
             yield session
 
     app.dependency_overrides[get_db] = _get_db
-    app.dependency_overrides[get_ai_client] = lambda: fake_ai
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         yield c
     app.dependency_overrides.clear()

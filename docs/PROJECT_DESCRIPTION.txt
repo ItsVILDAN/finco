@@ -79,20 +79,3 @@ The expected result is a working Android finance tracker that allows users to ma
 
 
 Note: The project will use the Flutter (Dart 3) track throughout. The implementation will follow the course stack: Flutter Widgets, Riverpod, go_router, Dio/Retrofit-style API access, Repository pattern, Drift, shared_preferences or Hive CE, Workmanager, and flutter_local_notifications.
-AI Financial Assistant (Additional Feature)
-The application will include an AI-powered assistant for analyzing personal expenses using the Gemini API. Users will be able to manually request an analysis for a selected period and receive a clear, easy-to-understand text summary.
-AI Assistant Features:
-* Analyze expenses by category and identify the largest spending categories.
-* Compare expenses across different months and highlight significant changes.
-* Detect unusual increases in spending.
-* Suggest potential ways to save money based on aggregated financial statistics.
-* Answer users' questions about their spending habits and financial patterns.
-Architecture:
-The Flutter application sends a request to the FastAPI backend. The backend retrieves the required aggregated financial data from the database and sends it to the Gemini API. Gemini generates the analysis, which is then returned to the application and displayed to the user.
-The Gemini API key will be stored securely on the backend and will never be included in the mobile application.
-Data Privacy and Caching:
-To protect user privacy, AI requests will contain only the necessary aggregated financial statistics, such as monthly totals and spending by category. Personal names, bank account details, and raw bank statement records will not be sent to the AI service.
-Analysis results can be cached and displayed again without making another API request. The assistant will only generate an analysis when explicitly requested by the user, rather than every time the screen is opened.
-Implementation Priority:
-The AI Financial Assistant is an additional project feature and does not replace any of the mandatory course requirements. It should be implemented after the core functionality is completed, including the main screens, local data storage, REST API, bank statement imports, and tests.
-AI-generated responses are intended for informational purposes only and should not be considered professional financial advice.

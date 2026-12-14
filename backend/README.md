@@ -16,7 +16,7 @@ createdb -U postgres finco
 # psql -U postgres -c "CREATE DATABASE finco;"
 
 # 2. Configure
-cp .env.example .env                      # then edit DATABASE_URL, JWT_SECRET, GEMINI_API_KEY
+cp .env.example .env                      # then edit DATABASE_URL and JWT_SECRET
 
 # 3. Create / upgrade the schema (Alembic - tables are NOT created on startup)
 uv run alembic upgrade head
@@ -35,8 +35,6 @@ API docs: http://localhost:8000/docs. The Android emulator reaches the server at
 | `DATABASE_URL` | `postgresql+asyncpg://postgres:postgres@localhost:5432/finco` | must use the `asyncpg` driver |
 | `JWT_SECRET` | `change-me` | use >= 32 random chars |
 | `ACCESS_TOKEN_MINUTES` / `REFRESH_TOKEN_DAYS` | 15 / 30 | |
-| `GEMINI_API_KEY` | empty | empty -> `/assistant/analyze` returns 503; never logged |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | |
 | `MAX_UPLOAD_MB` | 10 | statement upload limit |
 | `IMPORT_PREVIEW_TTL_MINUTES` | 1440 | how long a preview can be confirmed |
 | `CORS_ORIGINS` | `*` | comma-separated list |
@@ -44,7 +42,7 @@ API docs: http://localhost:8000/docs. The Android emulator reaches the server at
 ## Development
 
 ```bash
-uv run pytest            # tests use in-memory SQLite (aiosqlite) and a fake Gemini client
+uv run pytest            # tests use in-memory SQLite (aiosqlite)
 uv run ruff check .
 uv run alembic revision --autogenerate -m "describe change"   # after changing models
 uv run python -m tests.fixtures.make_fixtures                 # regenerate synthetic statements
@@ -59,16 +57,14 @@ app/
   core/security.py        argon2 hashing, JWT access tokens, opaque refresh tokens
   db/                     async engine/session, declarative Base, UTC datetime type
   models/                 users, refresh_tokens, categories, transactions,
-                          import_batches, import_previews, ai_cache
+                          import_batches, import_previews
   schemas/                request/response models (match docs/API.md)
-  api/routes/             auth, transactions, imports, assistant
+  api/routes/             auth, transactions, imports, banks
   services/
     categories.py         default categories + name matching
     dedup.py              import fingerprints
     import_service.py     preview (parse + classify) and confirm
     importers/            statement parsers (MBank)
-    assistant.py          aggregation + caching for the AI assistant
-    ai_client.py          Gemini wrapper (google-genai)
 alembic/                  migrations (async env)
 tests/                    pytest suite + fixtures/make_fixtures.py
 ```
@@ -106,12 +102,6 @@ description, occurrence index of that identical tuple within the file). Confirmi
 only accepted non-existing rows, records an import batch and never deletes or updates
 existing transactions, so overlapping statements (Nov-Jan then Dec-Feb) only add the
 missing months.
-
-**AI assistant.** The server aggregates the user's transactions in the range (monthly
-income/expense, per-category totals and shares, month-over-month changes, the top
-category changes, the 5 largest expense amounts without descriptions) and sends only that
-JSON to Gemini. Results are cached in `ai_cache` keyed by
-(user, from, to, question, hash of the aggregates); `force_refresh` bypasses the cache.
 
 ## When a real MBank statement is available
 
